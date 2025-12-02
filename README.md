@@ -21,11 +21,11 @@ Das Projekt verfolgt folgende Kernziele:
 🏗️ Projektstruktur & Branch-Übersicht
 
 Unsere Git-Struktur ist klar versioniert und in logische Bereiche getrennt:
-
+```
 📦 Repository-Root
 │
 └── production/                → Produktions-Branch (Production)
    ├── firmware/               → Produktionsversion der Firmware
    ├── hardware/               → Hardware-Dokumentation & Pläne
    └── docs/                   → Initialisierte Projektdokumentation
-
+```
