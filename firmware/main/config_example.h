@@ -1,0 +1,12 @@
+// config.example.h (safe)
+#ifndef CONFIG_EXAMPLE_H
+#define CONFIG_EXAMPLE_H
+
+#define WIFI_SSID "YOUR_WIFI_SSID"
+#define WIFI_PASSWORD "YOUR_WIFI_PASSWORD"
+
+#define MQTT_SERVER "YOUR_MQTT_SERVER"
+#define MQTT_USERNAME   "YOUR_USERNAME"
+#define MQTT_PASSWORD   "YOUR_PASSWORD"
+
+#endif
