@@ -1,0 +1,16 @@
+// Add the plugin into the build.
+plugins {
+    id "com.github.node-gradle.node" version "5.0.0"
+}
+repositories {
+    mavenCentral()
+}
+// Configure the plugin to download and use specific Node version
+node {
+    download = true
+    version = "22.5.1"
+}
+// Register NpmTask that will do what "npm run build" command does.
+tasks.register('npmBuild', NpmTask) {
+    args = [ 'run', 'build' ]
+}

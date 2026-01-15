@@ -44,3 +44,9 @@ dependencies {
 tasks.named('test') {
     useJUnitPlatform()
 }
+
+tasks.register('copyWebApp', Copy) { from "frontend/dist" into "build/resources/main/static/." }
+// 2. Make compilation task dependent on web building, so it will always be performed before.
+tasks.named('compileJava') { dependsOn(':frontend:npmBuild') }
+// 3. Make resources processing task dependent on copying task, so it will always be performed before.
+tasks.named('processResources') { dependsOn('copyWebApp') }
