@@ -1,63 +1,73 @@
 #include <Arduino.h>
 #include "i2s_mic.h"
-#include "WiFiHandler.h"
-#include "MQTTHandler.h"
-#include "config.h"
+// MQTT und WiFi Handler fallen weg
 
-// Pins für I2S Mikrofon
-#define I2S_WS   22
-#define I2S_SD   21
-#define I2S_SCK  26
+// Pins bleiben gleich
+#define I2S_WS   15
+#define I2S_SD   32
+#define I2S_SCK  14
 
+// Kalibrierung (dB SPL Anpassung)
 const float OFFSET = 120.0;
 
-// Objekte
+// Objekt initialisieren
 I2SMicrophone mic(I2S_WS, I2S_SD, I2S_SCK, OFFSET);
-WiFiHandler wifi;
-WiFiClient wifiClient;
-MQTTHandler mqtt(wifiClient);
-
-const char* MQTT_TOPIC = "sensor/mic/db";
-const char* MQTT_CLIENT_ID = "esp32-mic";
 
 void setup() {
+    // Hohe Baudrate für flüssige Grafiken im Serial Plotter
     Serial.begin(115200);
-    delay(300);
+    while (!Serial); 
 
-    wifi.connect();
-    if (wifi.isConnected()) Serial.println("WiFi verbunden, IP: " + WiFi.localIP().toString());
-    else Serial.println("WiFi nicht verbunden");
+    Serial.println("\n========================================");
+    Serial.println("  INMP441 DUAL-SENSOR DEEP TEST (NO MQTT)");
+    Serial.println("========================================");
 
-    mqtt.setServer(MQTT_SERVER, MQTT_PORT);
-
+    // I2S Hardware starten
     mic.begin();
-    Serial.println("Mic initialized!");
+    
+    Serial.println("[OK] I2S initialisiert.");
+    Serial.println("[INFO] Mikro 1: L/R an GND (Links)");
+    Serial.println("[INFO] Mikro 2: L/R an VDD/3.3V (Rechts)");
+    Serial.println("----------------------------------------");
+    Serial.println("L_dB  R_dB  AVG_dB  DIFF"); // Header für Serial Monitor
 }
 
 void loop() {
-    // MQTT verbinden, falls nicht verbunden
-    if (!mqtt.connected()) {
-        Serial.print("Verbinde mit MQTT ... ");
-        if (mqtt.connect(MQTT_CLIENT_ID, MQTT_USERNAME, MQTT_PASSWORD)) {
-            Serial.println("OK");
-        } else {
-            Serial.print("Fehler ");
-            Serial.println(mqtt.state());
-            delay(2000);
-            return;
-        }
+    // Stereo-Daten auslesen (nutzt die energetische Berechnung)
+    StereoData data = mic.readStereo();
+
+    // --- Ausgabe für den Serial Plotter (Werkzeuge -> Serieller Plotter) ---
+    // Damit kannst du die Kurven von L und R gleichzeitig sehen
+    /*
+    Serial.print(data.left);
+    Serial.print(",");
+    Serial.print(data.right);
+    Serial.print(",");
+    Serial.println(data.avg);
+    */
+
+    // --- Detaillierte Text-Ausgabe für den Serial Monitor ---
+    Serial.print("L: "); 
+    if (data.left < 10) Serial.print(" "); // Formatierung
+    Serial.print(data.left, 1); 
+    Serial.print(" dB | R: ");
+    if (data.right < 10) Serial.print(" ");
+    Serial.print(data.right, 1); 
+    Serial.print(" dB | AVG: ");
+    Serial.print(data.avg, 1); 
+    Serial.print(" dB | DIFF: ");
+    Serial.print(abs(data.left - data.right), 1);
+    Serial.println(" dB");
+
+    // --- Deep Logic: Hardware-Fehlererkennung ---
+    if (data.left < -100.0 || data.right < -100.0) {
+        Serial.println("[!] FEHLER: Ein Sensor liefert keine Daten (Check SD/DATA Pin)");
+    }
+    
+    if (abs(data.left - data.right) < 0.01 && data.left > 0) {
+        Serial.println("[!] WARNUNG: L und R sind exakt identisch. Wahrscheinlich beide L/R Pins auf GND/VDD!");
     }
 
-    // dB SPL lesen
-    float spl = mic.readDBSPL();
-    Serial.print("dB SPL: ");
-    Serial.println(spl);
-
-    // senden
-    char payload[16];
-    dtostrf(spl, 6, 2, payload);
-    mqtt.publish(MQTT_TOPIC, payload);
-
-    mqtt.loop();
-    delay(500); // 1 Sekunde warten
+    // Kurze Pause für die Lesbarkeit (2000ms = 1 Messungen alle zwei Sekunden)
+    delay(2000);
 }
