@@ -1,13 +1,17 @@
 // config.example.h (safe)
-#ifndef CONFIG_EXAMPLE_H
-#define CONFIG_EXAMPLE_H
+#pragma once
 
-#define WIFI_SSID       "YOUR_WIFI_SSID"
-#define WIFI_PASSWORD   "YOUR_WIFI_PASSWORD"
+#include <Arduino.h>
 
-#define MQTT_SERVER     "YOUR_MQTT_SERVER"
-#define MQTT_PORT       "PORT NUMBER IN INT"
-#define MQTT_USERNAME   "YOUR_USERNAME"
-#define MQTT_PASSWORD   "YOUR_PASSWORD"
+// WiFi Zugangsdaten der Schule
+const char* WIFI_SSID     = "SSID";
+const char* WIFI_PASSWORD = "passwort";
 
-#endif
+// MQTT Konfiguration des Servers
+const char* MQTT_SERVER   = "192.168.x.x";
+const uint16_t MQTT_PORT  = 1883;
+const char* MQTT_USERNAME = "your_user";
+const char* MQTT_PASSWORD = "your_password";
+
+// Topics
+const char* MQTT_TOPIC    = "topic";
