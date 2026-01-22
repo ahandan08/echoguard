@@ -41,6 +41,6 @@ jobs:
           file: ./backend/Dockerfile
           push: true
           tags: |
-            ghcr.io/${{ github.repository }}:latest
-            ghcr.io/${{ github.repository }}:${{ github.sha }}
+            ghcr.io/cxyeat/echoguard:latest
+            ghcr.io/cxyeat/echoguard:${{ github.sha }}
           platforms: linux/arm64
