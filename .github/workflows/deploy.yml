@@ -43,4 +43,4 @@ jobs:
           tags: |
             ghcr.io/cxyeat/echoguard:latest
             ghcr.io/cxyeat/echoguard:${{ github.sha }}
-          platforms: linux/arm64
+          platforms: linux/arm64,linux/amd64
