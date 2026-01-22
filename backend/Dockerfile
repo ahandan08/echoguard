@@ -1,5 +1,5 @@
 # FRONTEND BUILD
-FROM node:20.19.0-alpine AS frontend-build
+FROM node:20--bullseye-slim AS frontend-build
 WORKDIR /frontend
 
 COPY frontend/package*.json ./
