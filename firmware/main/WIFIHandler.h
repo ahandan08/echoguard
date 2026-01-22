@@ -11,6 +11,8 @@ public:
 
     // Verbindet mit WLAN, blockiert bis verbunden oder Timeout
     void connect(unsigned long timeoutMs = 10000) {
+        WiFi.disconnect(true); // Löscht alte Config & beendet laufende Versuche
+        delay(100);
         Serial.print("Connecting to WiFi: ");
         Serial.println(WIFI_SSID);
 
