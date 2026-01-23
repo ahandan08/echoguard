@@ -20,6 +20,8 @@ public:
         WiFi.persistent(false); 
         WiFi.mode(WIFI_STA);
         
+        WiFi.setSleep(false);
+
         Serial.printf("WiFi: Connecting to %s...\n", WIFI_SSID);
         WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
 

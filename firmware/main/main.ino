@@ -34,6 +34,8 @@ void setup() {
   Serial.println("   ECHOGUARD STEREO - OPTIMIZED v2");
   Serial.println("========================================");
 
+  setCpuFrequencyMhz(240);
+
   // Mikrofon Hardware initialisieren
   mic.begin();
 
@@ -41,6 +43,7 @@ void setup() {
   wifi.connect(true);
 
   // MQTT Server konfigurieren
+  wifiClient.setNoDelay(true); // Schickt Pakete sofort raus
   mqtt.setServer(MQTT_SERVER, MQTT_PORT);
 
   Serial.println("[OK] System bereit.");
