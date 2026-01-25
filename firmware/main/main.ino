@@ -1,104 +1,137 @@
-#include <Arduino.h>
+#include <Arduino.h>                    
 #include "i2s_mic.h"
 #include "WiFiHandler.h"
 #include "MQTTHandler.h"
 #include "config.h"
+#include "RecordingTask.h"
 
-// I2S Pins
+// Hardware-Pins
 #define I2S_WS 15
 #define I2S_SD 32
 #define I2S_SCK 14
 
-// Kalibrierung
+// Konstanten
 const float OFFSET = 120.0;
+const char* MQTT_CLIENT_ID = "esp32-echo-guard";
 
-// Objekte initialisieren
+// Objekte & Kommunikation
 I2SMicrophone mic(I2S_WS, I2S_SD, I2S_SCK, OFFSET);
 WiFiHandler wifi;
 WiFiClient wifiClient;
 MQTTHandler mqtt(wifiClient);
 
-// MQTT Konfiguration
-const char* MQTT_CLIENT_ID = "esp32-echo-guard";
+// Handle für die Datenübergabe zwischen den Kernen
+QueueHandle_t audioQueue;
+
+// Prototyp für Reconnect-Logik
+void handleConnections();
 
 void setup() {
-  Serial.begin(115200);
-  delay(500);
+    Serial.begin(115200);
+    delay(1000); 
+    Serial.println("\n[SYSTEM] Booting ESP32 EchoGuard...");
 
-  Serial.println("\n========================================");
-  Serial.println("  ECHOGUARD STEREO JSON PUBLISHER");
-  Serial.println("========================================");
+    // Maximale Performance für Audio-Verarbeitung
+    setCpuFrequencyMhz(240); 
+    Serial.printf("[SYSTEM] CPU Clock: %d MHz\n", getCpuFrequencyMhz());
 
-  // WiFi Verbindung starten
-  wifi.connect();
+    // 1. Queue Setup (Größe 1, da wir nur den aktuellsten Wert brauchen)
+    audioQueue = xQueueCreate(1, sizeof(AudioResult));
+    if (audioQueue == NULL) {
+        Serial.println("[FATAL] Queue creation failed!");
+        while(1); 
+    }
 
-  // MQTT Server konfigurieren (Daten kommen aus config.h, Beispiel wurde config_example genommen)
-  mqtt.setServer(MQTT_SERVER, MQTT_PORT);
+    // 2. Hardware Initialisierung
+    mic.begin();
+    Serial.println("[SYSTEM] I2S Microphone initialized.");
 
-  // Mikrofon Hardware initialisieren
-  mic.begin();
+    // 3. WiFi Setup
+    wifi.connect(true); 
+    if (wifi.isConnected()) {
+        wifiClient.setNoDelay(true); 
+        mqtt.setServer(MQTT_SERVER, MQTT_PORT);
+    }
 
-  Serial.println("[OK] System bereit.");
+    // 4. Task Start auf CORE 1
+    // Core 1 kümmert sich exklusiv um die Zeit-kritische Messung
+    xTaskCreatePinnedToCore(
+        voiceMeasurementTask,
+        "MeasureTask",
+        8192,
+        &mic,
+        2,      // Höhere Priorität als der Loop
+        NULL,
+        1       // Kern 1
+    );
+
+    Serial.println("========================================");
+    Serial.printf(" RUNNING: Loop on Core %d | Task on Core 1\n", xPortGetCoreID());
+    Serial.println("========================================\n");
 }
 
 void loop() {
-  if (WiFi.status() != WL_CONNECTED) {
-    Serial.println("WiFi lost! Reconnecting...");
-    wifi.connect();
+    // MQTT Background-Prozesse (Keep-Alive etc.)
+    mqtt.loop();
 
-    // Warte hier kurz, damit der Hintergrund-Prozess Zeit hat
-    // und die Loop nicht sofort wieder von vorne ballert
-    for (int i = 0; i < 10; i++) {
-      Serial.print(".");
-      delay(500);
+    // --- VERBINDUNGSMANAGEMENT & MONITORING ---
+    handleConnections();
+
+    // Wenn nicht verbunden, Loop hier abbrechen und Queue leeren
+    if (!wifi.isConnected() || !mqtt.connected()) {
+        AudioResult trash;
+        xQueueReceive(audioQueue, &trash, 0);
+        return; 
     }
-    return;
-  }
 
-  // 2. MQTT Connection Management mit Bremse
-  if (!mqtt.connected()) {
-    Serial.print("Attempting MQTT connection... ");
-    if (mqtt.connect(MQTT_CLIENT_ID, MQTT_USERNAME, MQTT_PASSWORD)) {
-      Serial.println("connected");
-    } else {
-      Serial.print("failed, rc=");
-      Serial.println(mqtt.state());
-      delay(5000);  // WICHTIG: 5 Sekunden warten vor dem nächsten Versuch!
-      return;
+    // --- DATEN-BRÜCKE (Core 1 -> Core 0) ---
+    AudioResult latestData;
+    
+    // Wir schauen, ob Core 1 neue Daten in die Queue gelegt hat (max. 10ms warten)
+    if (xQueueReceive(audioQueue, &latestData, pdMS_TO_TICKS(10))) {
+        
+        // Daten per MQTT senden
+        if (mqtt.publishValue(MQTT_TOPIC, latestData.avg)) {
+            
+            // Debug-Ausgabe alle 2 Sekunden, um den Datenfluss zu sehen
+            static unsigned long lastDataLog = 0;
+            if (millis() - lastDataLog > 2000) {
+                Serial.printf("[DATA] Core 1 -> Core 0 Sync OK | Avg: %.1f dB | L: %.1f R: %.1f\n", 
+                              latestData.avg, latestData.left, latestData.right);
+                lastDataLog = millis();
+            }
+        } else {
+            Serial.println("[WARN] MQTT Publish failed!");
+        }
     }
-  }
 
-  // Stereo-Daten vom I2S Bus lesen
-  StereoData data = mic.readStereo();
+    // Dem IDLE-Task Zeit geben (wichtig für Core-Stabilität)
+    yield();
+}
 
-  // Lokale Diagnose im Serial Monitor für debugging
-  Serial.print("L: ");
-  Serial.print(data.left, 1);
-  Serial.print(" dB | R: ");
-  Serial.print(data.right, 1);
-  Serial.print(" dB | AVG: ");
-  Serial.print(data.avg, 1);
-  Serial.print(" dB | DIFF: ");
-  Serial.print(abs(data.left - data.right), 1);
-  Serial.println(" dB");
+/**
+ * Kümmert sich um WiFi/MQTT Status und Reconnects
+ */
+void handleConnections() {
+    static unsigned long lastStatusCheck = 0;
+    unsigned long now = millis();
 
-  // Hardware-Check (Falls ein Kanal "tot" ist)
-  if (data.left < 10.0 || data.right < 10.0) {
-    Serial.println("[!] HW-WARNUNG: Ein Kanal liefert extrem niedrige Werte (Check L/R Pin!)");
-  }
+    // Alle 5 Sekunden den Systemstatus prüfen
+    if (now - lastStatusCheck > 5000) {
+        lastStatusCheck = now;
 
-  // JSON Payload erstellen (ESP32 als Publisher)
-  // Format: {"value": 65.42}
-  String jsonPayload = "{\"value\": " + String(data.avg, 2) + "}";
+        if (!wifi.isConnected()) {
+            Serial.println("[CONN] WiFi lost! Reconnecting...");
+            wifi.connect(false); // Nicht-blockierend versuchen
+        } 
+        else if (!mqtt.connected()) {
+            Serial.printf("[CONN] MQTT lost (State: %d). Retrying...\n", mqtt.state());
+            if (mqtt.connect(MQTT_CLIENT_ID, MQTT_USERNAME, MQTT_PASSWORD)) {
+                Serial.println("[CONN] MQTT Reconnected.");
+            }
+        }
 
-  // Daten an Broker senden
-  mqtt.publish(MQTT_TOPIC, jsonPayload.c_str());
-  // Erfolg im Monitor anzeigen, falls man weiter debuggen muss
-  Serial.println("JSON published: " + jsonPayload);
-
-  // MQTT Loop und Timing
-  mqtt.loop();
-
-  // 500ms Delay für eine flüssige Datenrate (2 Messungen pro Sekunde)
-  delay(500);
+        // System-Gesundheits-Check
+        Serial.printf("[MONITOR] Free Heap: %u bytes | Core: %d\n", ESP.getFreeHeap(), xPortGetCoreID());
+    }
 }

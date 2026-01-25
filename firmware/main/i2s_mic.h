@@ -16,7 +16,7 @@ public:
     /**
      * @param calibrationOffset Standardmäßig auf 120.0 für INMP441 Projekte
      */
-    I2SMicrophone(int ws, int sd, int sck, float calibrationOffset = 120.0);
+    I2SMicrophone(int8_t ws, int8_t sd, int8_t sck, float calibrationOffset = 120.0);
 
     void begin();
 
@@ -33,13 +33,18 @@ public:
 private:
     void install();
     void setPins();
-    float calculateRMS(int32_t* data, int len);
-    float rmsToDBFS(float rms);
+    
+    inline float rmsToDBFS(float rms) const {
+        if (rms <= 0) return -120.0f;
+        return 20.0f * log10f(rms / 2147483647.0f);
+    }
 
-    int _ws, _sd, _sck;
+    int8_t _ws, _sd, _sck;
     float _calibrationOffset;
 
-    static const int samples = 512;
-    // WICHTIG: Buffer vergrößert, da Stereo doppelt so viele Samples liefert (L+R)
-    int32_t buffer[samples * 2]; 
+    static constexpr int SAMPLES = 512;
+    static constexpr int BUFFER_SIZE = SAMPLES * 2;
+
+    // Speicher-Alignment für schnelleren DMA-Zugriff
+    alignas(16) int32_t buffer[BUFFER_SIZE];
 };

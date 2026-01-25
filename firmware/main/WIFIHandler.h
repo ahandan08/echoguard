@@ -9,30 +9,37 @@ class WiFiHandler {
 public:
     WiFiHandler() = default;
 
-    // Verbindet mit WLAN, blockiert bis verbunden oder Timeout
-    void connect(unsigned long timeoutMs = 10000) {
-        WiFi.disconnect(true); // Löscht alte Config & beendet laufende Versuche
-        delay(100);
-        Serial.print("Connecting to WiFi: ");
-        Serial.println(WIFI_SSID);
+    /**
+     * Startet den Verbindungsprozess. 
+     * @param block Wenn true, wartet die Funktion bis zu 10 Sek (für setup).
+     * Wenn false, startet sie nur den Prozess (für loop).
+     */
+    void connect(bool block = true) {
+        // Bereinigt den Stack und verhindert "wifi:sta is connecting" Fehler
+        WiFi.disconnect(true); 
+        WiFi.persistent(false); 
+        WiFi.mode(WIFI_STA);
+        
+        WiFi.setSleep(false);
 
+        Serial.printf("WiFi: Connecting to %s...\n", WIFI_SSID);
         WiFi.begin(WIFI_SSID, WIFI_PASSWORD);
 
-        unsigned long start = millis();
-        while (WiFi.status() != WL_CONNECTED) {
-            delay(500);
-            Serial.print(".");
-            if (millis() - start > timeoutMs) {
-                Serial.println("\nWiFi connection timed out!");
-                return;
+        if (block) {
+            unsigned long start = millis();
+            // Blockierendes Warten nur während des Setups sinnvoll
+            while (WiFi.status() != WL_CONNECTED && millis() - start < 10000) {
+                delay(500);
+                Serial.print(".");
+            }
+            
+            if (isConnected()) {
+                Serial.printf("\n[OK] WiFi connected. IP: %s\n", WiFi.localIP().toString().c_str());
+            } else {
+                Serial.println("\n[ERROR] WiFi Timeout!");
             }
         }
-
-        Serial.println("\nWiFi connected!");
-        Serial.print("IP address: ");
-        Serial.println(WiFi.localIP());
     }
-
     // Status abfragen
     bool isConnected() {
         return WiFi.status() == WL_CONNECTED;
