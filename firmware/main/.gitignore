@@ -1,0 +1,17 @@
+# Sensible Config-Dateien
+config.h
+secrets.h
+
+# Arduino / PlatformIO temporäre Dateien
+*.pio
+*.bin
+*.elf
+*.map
+*.hex
+
+# Logs
+*.log
+
+# Backup / Temp
+*.tmp
+*.bak
