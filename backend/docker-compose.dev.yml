@@ -2,6 +2,6 @@ version: "3.9"
 
 services:
   echoguard:
-    build: ./backend
+    build: .
     ports:
       - "8080:8080"
