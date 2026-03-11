@@ -23,7 +23,7 @@ public class WebSocketConfig implements WebSocketMessageBrokerConfigurer {
         // Endpunkt für SockJS/STOMP-Verbindung
         // Client verbindet sich über: ws://<ip>:8080/ws/noise
         registry.addEndpoint("/ws/noise")
-                .setAllowedOrigins("*")  // TODO: In Produktion einschränken auf Frontend-URL
+                .setAllowedOrigins("*")
                 .withSockJS();           // Fallback für Browser ohne native WebSocket-Unterstützung
     }
 
