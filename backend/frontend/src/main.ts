@@ -6,8 +6,9 @@ import { createPinia } from 'pinia'
 import App from './App.vue'
 import router from './router'
 
-fetch("/api/hello")
-    .then(r => r.text())
-    .then(text => {
-        document.body.innerHTML = `<h1>${text}</h1>`;
-    });
+const app = createApp(App)
+
+app.use(createPinia())
+app.use(router)
+
+app.mount('#app')
