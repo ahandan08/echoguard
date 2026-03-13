@@ -5,7 +5,7 @@
 
         <!-- Logo + Name -->
         <div class="flex items-center space-x-3">
-          <img class="h-10" src="/src/assets/logo.png" alt="Logo" />
+          <img class="h-16" src="/src/assets/logo.png" alt="Logo" />
           <span class="text-lg font-semibold text-gray-800">
             EchoGuard
           </span>
