@@ -40,7 +40,7 @@ public class LiveNoisePollingService {
         this.converter = converter;
     }
 
-    @Scheduled(fixedRate = 500)  // alle 500 ms
+    @Scheduled(fixedRate = 100)  // alle 500 ms
     public void pollAndPush() {
         Optional<SensorRawEntity> latestOpt = repository.findFirstByOrderByTimestampDesc();
         if (latestOpt.isPresent()) {

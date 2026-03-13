@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+    <title>EchoGuard – WebSocket Test</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #0d1117;
+            color: #c9d1d9;
+            margin: 0;
+            padding: 30px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            min-height: 100vh;
+        }
+        h1 {
+            color: #58a6ff;
+            margin-bottom: 10px;
+        }
+        #value {
+            font-size: 7rem;
+            font-weight: bold;
+            margin: 20px 0;
+            min-width: 300px;
+            text-align: center;
+        }
+        #timestamp {
+            font-size: 1.5rem;
+            color: #8b949e;
+            margin-bottom: 30px;
+        }
+        #status {
+            font-size: 1.8rem;
+            font-weight: bold;
+            margin: 20px 0;
+        }
+        .connected    { color: #3fb950; }
+        .connecting   { color: #f0883e; }
+        .disconnected { color: #f85149; }
+
+        #log {
+            width: 100%;
+            max-width: 800px;
+            background: #161b22;
+            border: 1px solid #30363d;
+            border-radius: 8px;
+            padding: 15px;
+            font-family: Consolas, monospace;
+            font-size: 0.95rem;
+            max-height: 400px;
+            overflow-y: auto;
+            margin-top: 20px;
+        }
+        .log-line {
+            margin: 4px 0;
+            word-break: break-all;
+        }
+    </style>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+</head>
+<body>
+
+<h1>EchoGuard WebSocket Test</h1>
+
+<div id="value">—</div>
+<div id="timestamp">—</div>
+<div id="status" class="connecting">Verbinde zu ws://localhost:9080/ws/noise...</div>
+
+<div id="log"></div>
+
+<script>
+    const valueEl     = document.getElementById('value');
+    const timestampEl = document.getElementById('timestamp');
+    const statusEl    = document.getElementById('status');
+    const logEl       = document.getElementById('log');
+
+    function log(msg, color = '#8b949e') {
+        const div = document.createElement('div');
+        div.className = 'log-line';
+        div.style.color = color;
+        div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+        logEl.appendChild(div);
+        logEl.scrollTop = logEl.scrollHeight;
+    }
+
+    function updateDisplay(value, timestamp) {
+        const val = Number(value).toFixed(1);
+        valueEl.textContent = val + ' dB';
+
+        const time = new Date(timestamp).toLocaleString();
+        timestampEl.textContent = time;
+
+        let color, statusText;
+        if (val < 50) {
+            color = '#3fb950'; statusText = 'Leise';
+        } else if (val < 75) {
+            color = '#f0883e'; statusText = 'Mittel';
+        } else {
+            color = '#f85149'; statusText = 'Laut!';
+        }
+
+        valueEl.style.color = color;
+        statusEl.textContent = statusText;
+        statusEl.className = (val < 75) ? 'connected' : 'disconnected';
+    }
+
+    const socket = new SockJS('http://localhost:9080/ws/noise');
+    const stompClient = Stomp.over(socket);
+
+    stompClient.connect({}, function(frame) {
+        log('Verbunden mit WebSocket', '#3fb950');
+        statusEl.textContent = 'Verbunden';
+        statusEl.className = 'connected';
+
+        stompClient.subscribe('/topic/sensor-raw', function(message) {
+            try {
+                const data = JSON.parse(message.body);
+                log(`Empfangen: ${data.value.toFixed(1)} dB  |  ${data.timestamp}`, '#58a6ff');
+                updateDisplay(data.value, data.timestamp);
+            } catch (e) {
+                log('Parse-Fehler: ' + e, '#f85149');
+            }
+        });
+
+        log('Subscribed zu /topic/sensor-raw', '#3fb950');
+    }, function(error) {
+        log('Verbindungsfehler: ' + error, '#f85149');
+        statusEl.textContent = 'Verbindung verloren';
+        statusEl.className = 'disconnected';
+    });
+
+    // Reconnect nach 5 Sekunden bei Abbruch
+    socket.onclose = function() {
+        log('WebSocket geschlossen – reconnect in 5 Sekunden...', '#f0883e');
+        setTimeout(() => location.reload(), 5000);
+    };
+</script>
+
+</body>
+</html>
