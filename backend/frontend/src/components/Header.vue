@@ -32,7 +32,7 @@
 const navigation = [
   { name: 'Dashboard', href: '#' },
   { name: 'Statistiken', href: '#' },
-  { name: 'Mitteilungen', href: '#' },
+  { name: 'Warnungen', href: '#' },
   { name: 'Hilfe', href: '#' },
 ]
 </script>
