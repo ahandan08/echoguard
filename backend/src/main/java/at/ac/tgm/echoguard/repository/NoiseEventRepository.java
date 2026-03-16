@@ -16,7 +16,8 @@ import java.util.List;
 @Repository
 public interface NoiseEventRepository extends JpaRepository<NoiseEventEntity, Long> {
 
+    List<NoiseEventEntity> findAllByOrderByStartTimeDesc();
+
     List<NoiseEventEntity> findByStartTimeAfterOrderByStartTimeDesc(Instant since);
 
-    List<NoiseEventEntity> findByStartTimeBetweenOrderByStartTimeDesc(Instant start, Instant end);
-}
+    List<NoiseEventEntity> findByStartTimeBetweenOrderByStartTimeDesc(Instant start, Instant end);}
