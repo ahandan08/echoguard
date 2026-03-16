@@ -19,6 +19,9 @@ import org.mapstruct.ReportingPolicy;
  *   <li>Keine unbeabsichtigten Feld-Mappings (unmappedTargetPolicy = IGNORE)</li>
  *   <li>Direkte 1:1-Mappings – keine komplexen Transformationen nötig</li>
  * </ul>
+ *
+ * @version 1.1
+ * @author Aron Handan
  */
 @Mapper(
         componentModel = MappingConstants.ComponentModel.SPRING,
@@ -66,5 +69,29 @@ public interface NoiseDataConverter {
      * @return DTO für tagesgenaue Aggregatdaten
      */
     NoiseDayDto toDto(NoiseDayEntity entity);
+
+    /**
+     * Konvertiert ein ML-Analyse-Ergebnis-Entity in das entsprechende DTO.
+     *
+     * @param entity Entity aus der Tabelle sensor_analysis
+     * @return DTO für ML-basierte Status- und Schwellwert-Informationen
+     */
+    SensorAnalysisDto toDto(SensorAnalysisEntity entity);
+
+    /**
+     * Konvertiert ein Lärm-Ereignis-Entity in das entsprechende DTO.
+     *
+     * @param entity Entity aus der Tabelle noise_events
+     * @return DTO für Ereignis-Details (Start/Ende, Max/Avg dB)
+     */
+    NoiseEventDto toDto(NoiseEventEntity entity);
+
+    /**
+     * Konvertiert eine tägliche Zusammenfassung-Entity in das entsprechende DTO.
+     *
+     * @param entity Entity aus der Materialized View daily_noise_summary
+     * @return DTO für tägliche Übersicht (Pegel + Status-Verteilung + Alarme)
+     */
+    DailyNoiseSummaryDto toDto(DailyNoiseSummaryEntity entity);
 
 }

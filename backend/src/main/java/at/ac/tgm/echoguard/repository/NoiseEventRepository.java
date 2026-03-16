@@ -20,4 +20,7 @@ public interface NoiseEventRepository extends JpaRepository<NoiseEventEntity, Lo
 
     List<NoiseEventEntity> findByStartTimeAfterOrderByStartTimeDesc(Instant since);
 
-    List<NoiseEventEntity> findByStartTimeBetweenOrderByStartTimeDesc(Instant start, Instant end);}
+    List<NoiseEventEntity> findByStartTimeBetweenOrderByStartTimeDesc(Instant start, Instant end);
+
+    List<NoiseEventEntity> findByEndTimeIsNullOrderByStartTimeDesc();
+}
