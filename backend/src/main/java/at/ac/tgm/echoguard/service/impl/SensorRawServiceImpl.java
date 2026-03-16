@@ -64,7 +64,7 @@ public class SensorRawServiceImpl implements SensorRawService {
             throw new DataNotFoundException("Keine Rohdaten im Bereich " + from + " bis " + to + " gefunden.");
         }
         return entities.stream()
-                .map(converter::toDto)
+                .map(converter::toSensorRawDto)
                 .toList();
     }
 
@@ -78,7 +78,7 @@ public class SensorRawServiceImpl implements SensorRawService {
     @Transactional(readOnly = true)
     public SensorRawDto findLatest() {
         Optional<SensorRawEntity> entityOpt = repository.findFirstByOrderByTimestampDesc();
-        return entityOpt.map(converter::toDto)
+        return entityOpt.map(converter::toSensorRawDto)
                 .orElseThrow(() -> new DataNotFoundException("Keine Rohdaten verfügbar."));
     }
 

@@ -2,6 +2,7 @@ package at.ac.tgm.echoguard.entity;
 
 import jakarta.persistence.*;
 import lombok.*;
+import org.hibernate.annotations.Immutable;
 
 import java.time.Instant;
 
@@ -24,6 +25,7 @@ import java.time.Instant;
 @NoArgsConstructor
 @AllArgsConstructor
 @Builder
+@Immutable
 @ToString
 public class NoiseEventEntity {
 

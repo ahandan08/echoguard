@@ -26,7 +26,7 @@ public class SensorAnalysisServiceImpl implements SensorAnalysisService {
     @Override
     public SensorAnalysisDto findLatest() {
         return repository.findFirstByOrderByTimeDesc()
-                .map(converter::toDto)
+                .map(converter::toSensorAnalysisDto)
                 .orElse(null);
     }
 
@@ -34,7 +34,7 @@ public class SensorAnalysisServiceImpl implements SensorAnalysisService {
     public List<SensorAnalysisDto> findSince(Instant since) {
         return repository.findByTimeAfterOrderByTimeDesc(since)
                 .stream()
-                .map(converter::toDto)
+                .map(converter::toSensorAnalysisDto)
                 .toList();
     }
 
@@ -42,7 +42,7 @@ public class SensorAnalysisServiceImpl implements SensorAnalysisService {
     public List<SensorAnalysisDto> findInRange(Instant start, Instant end) {
         return repository.findByTimeBetweenOrderByTimeDesc(start, end)
                 .stream()
-                .map(converter::toDto)
+                .map(converter::toSensorAnalysisDto)
                 .toList();
     }
 
@@ -50,7 +50,7 @@ public class SensorAnalysisServiceImpl implements SensorAnalysisService {
     public List<SensorAnalysisDto> findAlarms() {
         return repository.findByIsAlarmTrueOrderByTimeDesc()
                 .stream()
-                .map(converter::toDto)
+                .map(converter::toSensorAnalysisDto)
                 .toList();
     }
 }

@@ -26,7 +26,7 @@ public class DailyNoiseSummaryServiceImpl implements DailyNoiseSummaryService {
     @Override
     public DailyNoiseSummaryDto findLatest() {
         return repository.findFirstByOrderByBucketDesc()
-                .map(converter::toDto)
+                .map(converter::toDailySummaryDto)
                 .orElse(null);
     }
 
@@ -34,7 +34,7 @@ public class DailyNoiseSummaryServiceImpl implements DailyNoiseSummaryService {
     public List<DailyNoiseSummaryDto> findInRange(Instant start, Instant end) {
         return repository.findByBucketBetweenOrderByBucketAsc(start, end)
                 .stream()
-                .map(converter::toDto)
+                .map(converter::toDailySummaryDto)
                 .toList();
     }
 }

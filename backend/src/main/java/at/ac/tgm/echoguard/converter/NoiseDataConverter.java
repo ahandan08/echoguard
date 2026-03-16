@@ -36,7 +36,7 @@ public interface NoiseDataConverter {
      * @param entity Rohdaten-Entity aus der Tabelle sensor_data
      * @return minimales DTO für die API-Antwort
      */
-    SensorRawDto toDto(SensorRawEntity entity);
+    SensorRawDto toSensorRawDto(SensorRawEntity entity);
 
     /**
      * Konvertiert ein Sekunden-Aggregat-Entity in das entsprechende DTO.
@@ -44,7 +44,7 @@ public interface NoiseDataConverter {
      * @param entity Entity aus der noise_seconds Materialized View
      * @return DTO für sekundengenaue Aggregatdaten
      */
-    NoiseSecondDto toDto(NoiseSecondEntity entity);
+    NoiseSecondDto toNoiseSecondDto(NoiseSecondEntity entity);
 
     /**
      * Konvertiert ein Minuten-Aggregat-Entity in das entsprechende DTO.
@@ -52,7 +52,7 @@ public interface NoiseDataConverter {
      * @param entity Entity aus der noise_minutes Materialized View
      * @return DTO für minutengenaue Aggregatdaten
      */
-    NoiseMinuteDto toDto(NoiseMinuteEntity entity);
+    NoiseMinuteDto toNoiseMinuteDto(NoiseMinuteEntity entity);
 
     /**
      * Konvertiert ein Stunden-Aggregat-Entity in das entsprechende DTO.
@@ -60,7 +60,7 @@ public interface NoiseDataConverter {
      * @param entity Entity aus der noise_hours Materialized View
      * @return DTO für stündliche Aggregatdaten
      */
-    NoiseHourDto toDto(NoiseHourEntity entity);
+    NoiseHourDto toNoiseHourDto(NoiseHourEntity entity);
 
     /**
      * Konvertiert ein Tages-Aggregat-Entity in das entsprechende DTO.
@@ -68,7 +68,7 @@ public interface NoiseDataConverter {
      * @param entity Entity aus der noise_days Materialized View
      * @return DTO für tagesgenaue Aggregatdaten
      */
-    NoiseDayDto toDto(NoiseDayEntity entity);
+    NoiseDayDto toNoiseDayDto(NoiseDayEntity entity);
 
     /**
      * Konvertiert ein ML-Analyse-Ergebnis-Entity in das entsprechende DTO.
@@ -76,7 +76,7 @@ public interface NoiseDataConverter {
      * @param entity Entity aus der Tabelle sensor_analysis
      * @return DTO für ML-basierte Status- und Schwellwert-Informationen
      */
-    SensorAnalysisDto toDto(SensorAnalysisEntity entity);
+    SensorAnalysisDto toSensorAnalysisDto(SensorAnalysisEntity entity);
 
     /**
      * Konvertiert ein Lärm-Ereignis-Entity in das entsprechende DTO.
@@ -84,7 +84,7 @@ public interface NoiseDataConverter {
      * @param entity Entity aus der Tabelle noise_events
      * @return DTO für Ereignis-Details (Start/Ende, Max/Avg dB)
      */
-    NoiseEventDto toDto(NoiseEventEntity entity);
+    NoiseEventDto toNoiseEventDto(NoiseEventEntity entity);
 
     /**
      * Konvertiert eine tägliche Zusammenfassung-Entity in das entsprechende DTO.
@@ -92,6 +92,6 @@ public interface NoiseDataConverter {
      * @param entity Entity aus der Materialized View daily_noise_summary
      * @return DTO für tägliche Übersicht (Pegel + Status-Verteilung + Alarme)
      */
-    DailyNoiseSummaryDto toDto(DailyNoiseSummaryEntity entity);
+    DailyNoiseSummaryDto toDailySummaryDto(DailyNoiseSummaryEntity entity);
 
 }

@@ -2,7 +2,6 @@ package at.ac.tgm.echoguard.service.impl;
 
 import at.ac.tgm.echoguard.converter.NoiseDataConverter;
 import at.ac.tgm.echoguard.dto.NoiseEventDto;
-import at.ac.tgm.echoguard.entity.NoiseEventEntity;
 import at.ac.tgm.echoguard.repository.NoiseEventRepository;
 import at.ac.tgm.echoguard.service.NoiseEventService;
 import lombok.RequiredArgsConstructor;
@@ -32,7 +31,7 @@ public class NoiseEventServiceImpl implements NoiseEventService {
         return repository.findAllByOrderByStartTimeDesc()
                 .stream()
                 .limit(limit)
-                .map(converter::toDto)
+                .map(converter::toNoiseEventDto)
                 .toList();
     }
 
@@ -40,7 +39,7 @@ public class NoiseEventServiceImpl implements NoiseEventService {
     public List<NoiseEventDto> findSince(Instant since) {
         return repository.findByStartTimeAfterOrderByStartTimeDesc(since)
                 .stream()
-                .map(converter::toDto)
+                .map(converter::toNoiseEventDto)
                 .toList();
     }
 
@@ -48,7 +47,7 @@ public class NoiseEventServiceImpl implements NoiseEventService {
     public List<NoiseEventDto> findInRange(Instant start, Instant end) {
         return repository.findByStartTimeBetweenOrderByStartTimeDesc(start, end)
                 .stream()
-                .map(converter::toDto)
+                .map(converter::toNoiseEventDto)
                 .toList();
     }
 
@@ -56,7 +55,7 @@ public class NoiseEventServiceImpl implements NoiseEventService {
     public List<NoiseEventDto> findActiveEvents() {
         return repository.findByEndTimeIsNullOrderByStartTimeDesc()
                 .stream()
-                .map(converter::toDto)
+                .map(converter::toNoiseEventDto)
                 .toList();
     }
 }

@@ -54,7 +54,7 @@ public class NoiseMinuteServiceImpl implements NoiseMinuteService {
             throw new DataNotFoundException("Keine Minuten-Aggregate im Bereich " + from + " bis " + to + " gefunden.");
         }
         return entities.stream()
-                .map(converter::toDto)
+                .map(converter::toNoiseMinuteDto)
                 .toList();
     }
 
@@ -62,7 +62,7 @@ public class NoiseMinuteServiceImpl implements NoiseMinuteService {
     @Transactional(readOnly = true)
     public NoiseMinuteDto findLatest() {
         Optional<NoiseMinuteEntity> entityOpt = repository.findFirstByOrderByBucketDesc();
-        return entityOpt.map(converter::toDto)
+        return entityOpt.map(converter::toNoiseMinuteDto)
                 .orElseThrow(() -> new DataNotFoundException("Keine Minuten-Aggregate verfügbar."));
     }
 

@@ -46,7 +46,7 @@ public class LiveNoisePollingService {
         if (latestOpt.isPresent()) {
             SensorRawEntity latest = latestOpt.get();
             if (latest.getTimestamp().isAfter(lastPushedTimestamp)) {
-                SensorRawDto dto = converter.toDto(latest);
+                SensorRawDto dto = converter.toSensorRawDto(latest);
                 messagingTemplate.convertAndSend("/topic/sensor-raw", dto);
                 lastPushedTimestamp = latest.getTimestamp();
                 log.debug("Polled & pushed new value: {} dB um {}", dto.value(), dto.timestamp());

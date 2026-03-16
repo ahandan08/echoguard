@@ -54,7 +54,7 @@ public class NoiseHourServiceImpl implements NoiseHourService {
             throw new DataNotFoundException("Keine Stunden-Aggregate im Bereich " + from + " bis " + to + " gefunden.");
         }
         return entities.stream()
-                .map(converter::toDto)
+                .map(converter::toNoiseHourDto)
                 .toList();
     }
 
@@ -62,7 +62,7 @@ public class NoiseHourServiceImpl implements NoiseHourService {
     @Transactional(readOnly = true)
     public NoiseHourDto findLatest() {
         Optional<NoiseHourEntity> entityOpt = repository.findFirstByOrderByBucketDesc();
-        return entityOpt.map(converter::toDto)
+        return entityOpt.map(converter::toNoiseHourDto)
                 .orElseThrow(() -> new DataNotFoundException("Keine Stunden-Aggregate verfügbar."));
     }
 }

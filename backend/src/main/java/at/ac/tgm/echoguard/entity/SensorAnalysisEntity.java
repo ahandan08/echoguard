@@ -4,6 +4,7 @@ import at.ac.tgm.echoguard.enums.NoiseStatus;
 import jakarta.persistence.*;
 import lombok.*;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.Immutable;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.Instant;
@@ -30,8 +31,8 @@ import java.time.Instant;
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@Immutable
 @Builder
-@ToString(exclude = {"createdAt", "updatedAt"})
 public class SensorAnalysisEntity {
 
     /**

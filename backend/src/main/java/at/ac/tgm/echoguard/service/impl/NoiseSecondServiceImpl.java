@@ -55,7 +55,7 @@ public class NoiseSecondServiceImpl implements NoiseSecondService {
             throw new DataNotFoundException("Keine Sekunden-Aggregate im Bereich " + from + " bis " + to + " gefunden.");
         }
         return entities.stream()
-                .map(converter::toDto)
+                .map(converter::toNoiseSecondDto)
                 .toList();
     }
 
@@ -63,7 +63,7 @@ public class NoiseSecondServiceImpl implements NoiseSecondService {
     @Transactional(readOnly = true)
     public NoiseSecondDto findLatest() {
         Optional<NoiseSecondEntity> entityOpt = repository.findFirstByOrderByBucketDesc();
-        return entityOpt.map(converter::toDto)
+        return entityOpt.map(converter::toNoiseSecondDto)
                 .orElseThrow(() -> new DataNotFoundException("Keine Sekunden-Aggregate verfügbar."));
     }
 

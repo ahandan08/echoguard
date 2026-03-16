@@ -8,7 +8,8 @@ import java.util.List;
 /**
  * Service-Interface für Lärm-Ereignisse und Alarme (noise_events).
  * <p>
- * Bietet Methoden zum Abrufen von Ereignissen nach Zeitraum, Neueste oder aktiven Alarme.
+ * Bietet ausschließlich lesende Zugriffe auf Ereignisse, die durch externe Prozesse (z. B. Alarm-Trigger oder ML) erzeugt wurden.
+ * Keine Schreiboperationen – die Tabelle wird extern befüllt.
  * </p>
  *
  * @author Aron Handan
@@ -17,34 +18,36 @@ import java.util.List;
 public interface NoiseEventService {
 
     /**
-     * Holt die neuesten Ereignisse (sortiert absteigend nach Startzeit).
+     * Liefert die neuesten Lärm-Ereignisse, sortiert absteigend nach Startzeit.
      *
-     * @param limit maximale Anzahl der zurückzugebenden Ereignisse
-     * @return Liste der DTOs
+     * @param limit maximale Anzahl zurückzugebender Ereignisse (muss > 0 sein)
+     * @return Liste der DTOs (sortiert absteigend nach startTime)
      */
     List<NoiseEventDto> findRecent(int limit);
 
     /**
-     * Holt alle Ereignisse seit einem bestimmten Zeitpunkt.
+     * Liefert alle Ereignisse, die nach einem bestimmten Zeitpunkt gestartet wurden.
      *
-     * @param since ab diesem Zeitpunkt (inklusiv)
-     * @return Liste der DTOs, sortiert absteigend
+     * @param since Zeitpunkt, ab dem Ereignisse berücksichtigt werden (inklusiv)
+     * @return Liste der DTOs (sortiert absteigend nach startTime)
+     * @throws IllegalArgumentException wenn since in der Zukunft liegt
      */
     List<NoiseEventDto> findSince(Instant since);
 
     /**
-     * Holt Ereignisse in einem Zeitbereich.
+     * Liefert alle Ereignisse in einem definierten Zeitbereich.
      *
-     * @param start Startzeitpunkt (inklusiv)
-     * @param end Endzeitpunkt (exklusiv)
-     * @return Liste der DTOs, sortiert absteigend
+     * @param start Start des Zeitraums (inklusiv)
+     * @param end Ende des Zeitraums (exklusiv)
+     * @return Liste der DTOs (sortiert absteigend nach startTime)
+     * @throws IllegalArgumentException wenn start nach end liegt
      */
     List<NoiseEventDto> findInRange(Instant start, Instant end);
 
     /**
-     * Holt alle noch offenen Ereignisse (end_time ist null).
+     * Liefert alle noch offenen (aktiven) Ereignisse, bei denen end_time null ist.
      *
-     * @return Liste der aktiven Ereignisse
+     * @return Liste der DTOs (sortiert absteigend nach startTime)
      */
     List<NoiseEventDto> findActiveEvents();
 }

@@ -54,7 +54,7 @@ public class NoiseDayServiceImpl implements NoiseDayService {
             throw new DataNotFoundException("Keine Tages-Aggregate im Bereich " + from + " bis " + to + " gefunden.");
         }
         return entities.stream()
-                .map(converter::toDto)
+                .map(converter::toNoiseDayDto)
                 .toList();
     }
 
@@ -62,7 +62,7 @@ public class NoiseDayServiceImpl implements NoiseDayService {
     @Transactional(readOnly = true)
     public NoiseDayDto findLatest() {
         Optional<NoiseDayEntity> entityOpt = repository.findFirstByOrderByBucketDesc();
-        return entityOpt.map(converter::toDto)
+        return entityOpt.map(converter::toNoiseDayDto)
                 .orElseThrow(() -> new DataNotFoundException("Keine Tages-Aggregate verfügbar."));
     }
 }
