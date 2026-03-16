@@ -1,142 +1,329 @@
 <!DOCTYPE html>
-<html lang="de">
+<html lang="de" data-theme="dark">
 <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-    <title>EchoGuard – WebSocket Test</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            background: #0d1117;
-            color: #c9d1d9;
-            margin: 0;
-            padding: 30px;
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            min-height: 100vh;
-        }
-        h1 {
-            color: #58a6ff;
-            margin-bottom: 10px;
-        }
-        #value {
-            font-size: 7rem;
-            font-weight: bold;
-            margin: 20px 0;
-            min-width: 300px;
-            text-align: center;
-        }
-        #timestamp {
-            font-size: 1.5rem;
-            color: #8b949e;
-            margin-bottom: 30px;
-        }
-        #status {
-            font-size: 1.8rem;
-            font-weight: bold;
-            margin: 20px 0;
-        }
-        .connected    { color: #3fb950; }
-        .connecting   { color: #f0883e; }
-        .disconnected { color: #f85149; }
+    <title>EchoGuard · Live Noise Intelligence</title>
 
-        #log {
-            width: 100%;
-            max-width: 800px;
-            background: #161b22;
-            border: 1px solid #30363d;
-            border-radius: 8px;
-            padding: 15px;
-            font-family: Consolas, monospace;
-            font-size: 0.95rem;
-            max-height: 400px;
-            overflow-y: auto;
-            margin-top: 20px;
-        }
-        .log-line {
-            margin: 4px 0;
-            word-break: break-all;
-        }
-    </style>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
 
     <script src="https://cdnjs.cloudflare.com/ajax/libs/sockjs-client/1.6.1/sockjs.min.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/stomp.js/2.3.3/stomp.min.js"></script>
+
+    <style>
+        :root {
+            --bg: #0f1217;
+            --surface: #161b22;
+            --surface-elevated: #1f2428;
+            --text-primary: #e6edf3;
+            --text-secondary: #8b9eaf;
+            --text-muted: #6e7681;
+            --accent: #00d4ff;
+            --accent-dark: #00a3cc;
+            --success: #56d364;
+            --warning: #f0883e;
+            --danger: #f85149;
+            --gradient: linear-gradient(135deg, #0f1217 0%, #0a0e14 100%);
+            --glow: 0 0 40px rgba(0, 212, 255, 0.12);
+            --transition: all 0.4s cubic-bezier(0.16, 1, 0.3, 1);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', system-ui, sans-serif;
+            background: var(--gradient);
+            color: var(--text-primary);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            flex: 1;
+            display: grid;
+            grid-template-columns: 1fr minmax(auto, 1200px) 1fr;
+            padding: 2rem 1rem;
+            gap: 2rem;
+        }
+
+        .main-content {
+            grid-column: 2;
+            display: grid;
+            grid-template-rows: auto 1fr auto;
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 0 auto;
+            width: 100%;
+        }
+
+        header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.5rem 2rem;
+            background: rgba(22, 27, 34, 0.7);
+            backdrop-filter: blur(16px);
+            border-radius: 16px;
+            border: 1px solid rgba(255,255,255,0.06);
+            box-shadow: var(--glow);
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: 800;
+            letter-spacing: -1px;
+            background: linear-gradient(90deg, #00d4ff, #00a3cc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .connection-status {
+            padding: 0.5rem 1rem;
+            border-radius: 999px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            backdrop-filter: blur(8px);
+        }
+
+        .status-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            animation: pulse 2s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.6; transform: scale(1.4); }
+        }
+
+        .connected .status-dot { background: var(--success); }
+        .connecting .status-dot { background: var(--warning); animation-duration: 1.2s; }
+        .disconnected .status-dot { background: var(--danger); }
+
+        .dashboard {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 2rem;
+        }
+
+        .gauge-panel {
+            background: var(--surface);
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.06);
+            padding: 2.5rem;
+            box-shadow: var(--glow);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .gauge-value {
+            font-size: 9rem;
+            font-weight: 800;
+            line-height: 0.9;
+            background: linear-gradient(90deg, #00d4ff, #00a3cc, #79c0ff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin: 1rem 0;
+        }
+
+        .gauge-unit {
+            font-size: 2.5rem;
+            font-weight: 500;
+            color: var(--text-secondary);
+            margin-top: -1rem;
+        }
+
+        .gauge-label {
+            font-size: 1.6rem;
+            font-weight: 600;
+            margin: 1rem 0 0.5rem;
+            letter-spacing: 1px;
+        }
+
+        .gauge-subtext {
+            font-size: 1.1rem;
+            color: var(--text-muted);
+        }
+
+        .log-panel {
+            background: var(--surface);
+            border-radius: 20px;
+            border: 1px solid rgba(255,255,255,0.06);
+            padding: 1.8rem;
+            box-shadow: var(--glow);
+            display: flex;
+            flex-direction: column;
+        }
+
+        .log-header {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        #log {
+            flex: 1;
+            background: #0a0e14;
+            border-radius: 12px;
+            padding: 1.2rem;
+            font-family: 'Consolas', 'Monaco', monospace;
+            font-size: 0.95rem;
+            color: #a5b4fc;
+            overflow-y: auto;
+            max-height: 420px;
+        }
+
+        .log-entry {
+            margin: 0.4rem 0;
+            padding-left: 1rem;
+            border-left: 3px solid var(--accent);
+            opacity: 0.92;
+        }
+
+        .log-error { border-left-color: var(--danger); color: #fda4af; }
+        .log-warn  { border-left-color: var(--warning); color: #fde047; }
+
+        .footer-info {
+            text-align: center;
+            font-size: 0.9rem;
+            color: var(--text-muted);
+            margin-top: 2rem;
+            padding: 1rem;
+            border-top: 1px solid rgba(255,255,255,0.06);
+        }
+
+        @media (max-width: 1024px) {
+            .dashboard { grid-template-columns: 1fr; }
+            .gauge-value { font-size: 7rem; }
+        }
+
+        @media (max-width: 768px) {
+            .app-container { padding: 1rem; }
+            header { padding: 1.2rem; flex-direction: column; gap: 1rem; text-align: center; }
+            .gauge-value { font-size: 5.5rem; }
+        }
+    </style>
 </head>
 <body>
 
-<h1>EchoGuard WebSocket Test</h1>
+<div class="app-container">
+    <header>
+        <div class="logo">ECHOGUARD</div>
+        <div id="status-badge" class="connection-status connecting">
+            <span class="status-dot"></span>
+            <span id="status-text">Initialisiere Verbindung...</span>
+        </div>
+    </header>
 
-<div id="value">—</div>
-<div id="timestamp">—</div>
-<div id="status" class="connecting">Verbinde zu ws://localhost:9080/ws/noise...</div>
+    <div class="dashboard">
+        <div class="gauge-panel">
+            <div class="gauge-subtext" id="timestamp">Warte auf Daten...</div>
+            <div class="gauge-value" id="value">0.0</div>
+            <div class="gauge-unit">dB</div>
+            <div class="gauge-label" id="level-label">INITIALIZING</div>
+        </div>
 
-<div id="log"></div>
+        <div class="log-panel">
+            <div class="log-header">System Log</div>
+            <div id="log"></div>
+            <div class="footer-info">
+                WebSocket: <code>ws://localhost:9080/ws/noise</code> • Topic: <code>/topic/sensor-raw</code>
+            </div>
+        </div>
+    </div>
+
+    <div class="footer-info">
+        EchoGuard Live Monitor • Professional Noise Intelligence • v2.0
+    </div>
+</div>
 
 <script>
-    const valueEl     = document.getElementById('value');
-    const timestampEl = document.getElementById('timestamp');
-    const statusEl    = document.getElementById('status');
-    const logEl       = document.getElementById('log');
+    const valueEl      = document.getElementById('value');
+    const timestampEl  = document.getElementById('timestamp');
+    const statusText   = document.getElementById('status-text');
+    const statusBadge  = document.getElementById('status-badge');
+    const logEl        = document.getElementById('log');
+    const levelLabel   = document.getElementById('level-label');
 
-    function log(msg, color = '#8b949e') {
+    function log(msg, type = 'info') {
         const div = document.createElement('div');
-        div.className = 'log-line';
-        div.style.color = color;
-        div.textContent = `[${new Date().toLocaleTimeString()}] ${msg}`;
+        div.className = `log-entry log-${type}`;
+        div.textContent = `${new Date().toLocaleTimeString('de-DE', {hour12: false})}  ${msg}`;
         logEl.appendChild(div);
         logEl.scrollTop = logEl.scrollHeight;
     }
 
-    function updateDisplay(value, timestamp) {
+    function updateUI(value, timestamp) {
         const val = Number(value).toFixed(1);
-        valueEl.textContent = val + ' dB';
+        valueEl.textContent = val;
 
-        const time = new Date(timestamp).toLocaleString();
-        timestampEl.textContent = time;
+        timestampEl.textContent = new Date(timestamp).toLocaleString('de-DE', {
+            dateStyle: 'medium',
+            timeStyle: 'short'
+        });
 
-        let color, statusText;
+        let label, color;
         if (val < 50) {
-            color = '#3fb950'; statusText = 'Leise';
+            label = 'Ruhig'; color = 'var(--success)';
         } else if (val < 75) {
-            color = '#f0883e'; statusText = 'Mittel';
+            label = 'Moderat'; color = 'var(--warning)';
         } else {
-            color = '#f85149'; statusText = 'Laut!';
+            label = 'KRITISCH'; color = 'var(--danger)';
+            // Mikro-Animation bei hoher Lautstärke
+            valueEl.style.transform = 'scale(1.05)';
+            setTimeout(() => valueEl.style.transform = 'scale(1)', 150);
         }
 
+        levelLabel.textContent = label;
+        levelLabel.style.color = color;
         valueEl.style.color = color;
-        statusEl.textContent = statusText;
-        statusEl.className = (val < 75) ? 'connected' : 'disconnected';
     }
 
     const socket = new SockJS('http://localhost:9080/ws/noise');
     const stompClient = Stomp.over(socket);
+    stompClient.debug = null;
 
-    stompClient.connect({}, function(frame) {
-        log('Verbunden mit WebSocket', '#3fb950');
-        statusEl.textContent = 'Verbunden';
-        statusEl.className = 'connected';
+    stompClient.connect({}, frame => {
+        log('WebSocket-Verbindung hergestellt', 'success');
+        statusText.textContent = 'LIVE';
+        statusBadge.className = 'connection-status connected';
 
-        stompClient.subscribe('/topic/sensor-raw', function(message) {
+        stompClient.subscribe('/topic/sensor-raw', msg => {
             try {
-                const data = JSON.parse(message.body);
-                log(`Empfangen: ${data.value.toFixed(1)} dB  |  ${data.timestamp}`, '#58a6ff');
-                updateDisplay(data.value, data.timestamp);
+                const data = JSON.parse(msg.body);
+                updateUI(data.value, data.timestamp);
+                log(`Wert empfangen: ${data.value.toFixed(1)} dB`);
             } catch (e) {
-                log('Parse-Fehler: ' + e, '#f85149');
+                log('Datenfehler: ' + e.message, 'error');
             }
         });
 
-        log('Subscribed zu /topic/sensor-raw', '#3fb950');
-    }, function(error) {
-        log('Verbindungsfehler: ' + error, '#f85149');
-        statusEl.textContent = 'Verbindung verloren';
-        statusEl.className = 'disconnected';
+        log('Subscribed zu /topic/sensor-raw', 'success');
+    }, error => {
+        log('Verbindungsfehler: ' + error, 'error');
+        statusText.textContent = 'OFFLINE';
+        statusBadge.className = 'connection-status disconnected';
     });
 
-    // Reconnect nach 5 Sekunden bei Abbruch
-    socket.onclose = function() {
-        log('WebSocket geschlossen – reconnect in 5 Sekunden...', '#f0883e');
+    socket.onclose = () => {
+        log('Verbindung unterbrochen – Reconnect in 5 Sekunden...', 'warn');
         setTimeout(() => location.reload(), 5000);
     };
 </script>
