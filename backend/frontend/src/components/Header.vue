@@ -1,11 +1,11 @@
 <template>
-  <nav class="bg-gray-100 border-b border-gray-300">
+  <nav class="bg-white-100">
     <div class="mx-auto max-w-8xl px-6">
       <div class="flex h-16 items-center justify-between">
 
         <!-- Logo + Name -->
         <div class="flex items-center space-x-3">
-          <img class="h-16" src="/src/assets/logo.png" alt="Logo" />
+          <img class="h-16" src="/src/assets/logo.png" alt="Logo von EchoGuard" />
           <span class="text-lg font-semibold text-gray-800">
             EchoGuard
           </span>
@@ -17,7 +17,7 @@
             v-for="item in navigation"
             :key="item.name"
             :href="item.href"
-            class="text-gray-700 hover:text-black text-sm font-medium underline"
+            class="text-gray-700 hover:text-black text-sm font-medium"
           >
             {{ item.name }}
           </a>
