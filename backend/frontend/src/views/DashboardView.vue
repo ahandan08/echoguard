@@ -4,6 +4,6 @@
 
 <template>
   <div class="bg-gray-100 min-h-screen">
-      <h1>Home</h1>
+      <h1>Dashboard</h1>
   </div>
 </template>
