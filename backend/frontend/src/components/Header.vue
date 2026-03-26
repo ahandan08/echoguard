@@ -30,10 +30,10 @@
 
 <script setup lang="ts">
 const navigation = [
-  { name: 'Dashboard', href: '#' },
-  { name: 'Statistiken', href: '#' },
-  { name: 'Warnungen', href: '#' },
-  { name: 'Hilfe', href: '#' },
+  { name: 'Dashboard', href: '/dashboard' },
+  { name: 'Statistiken', href: '/statistics' },
+  { name: 'Warnungen', href: '/alerts' },
+  { name: 'Hilfe', href: '/help' },
 ]
 </script>
 
