@@ -1,14 +1,41 @@
 <script setup lang="ts">
-import { ref } from "vue";
-import NoiseGauge from "@/components/NoiseGauge.vue"; // Nur die Gauge importieren
+import { onMounted, onUnmounted } from "vue";
+import NoiseGauge from "@/components/NoiseGauge.vue";
+import NoiseGaugeTable from "@/components/NoiseGaugeTable.vue";
+import { useNoiseWebSocket } from "@/services/api"; 
 
-const testValue = ref(55);
-const isConnected = ref(true);
+
+const { noiseValue, isConnected, connect, disconnect } = useNoiseWebSocket();
+
+onMounted(() => {
+
+  connect();
+});
+
+onUnmounted(() => {
+  disconnect();
+});
 </script>
 
 <template>
-  <div style="padding: 20px;">
-    <h1>Gauge Test</h1>
-    <NoiseGauge :value="testValue" :isConnected="isConnected" />
+  <div class="min-h-screen bg-gradient-to-b from-white to-[#f8fafc] p-10 flex flex-col items-center">
+    
+    <header class="mb-2 text-center">
+      <h1 class="font-bold text-slate-400 uppercase tracking-widest text-3xl">
+        LIVE MONITOR
+      </h1>
+      <p v-if="!isConnected" class="text-orange-400 text-sm mt-2 animate-pulse">
+        Verbinde mit Server...
+      </p>
+    </header>
+
+    <div class="w-full bg-white max-w-2xl flex justify-center rounded-xl border border-slate-200 shadow-lg p-6mb-2">
+      <NoiseGauge :value="noiseValue" :isConnected="isConnected" />
+    </div>
+
+    <div class="w-full max-w-4xl mt-6">
+      <NoiseGaugeTable :currentValue="noiseValue" :isConnected="isConnected" />
+    </div>
+
   </div>
 </template>
