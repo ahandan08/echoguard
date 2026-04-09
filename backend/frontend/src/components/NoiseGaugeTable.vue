@@ -117,7 +117,7 @@ watch(() => props.currentValue, (newVal) => {
       </thead>
     </table>
 
-    <div class="overflow-y-auto flex-grow custom-scrollbar">
+    <div class="overflow-y-auto flex-grow scrollbar">
       <table class="w-full text-left table-fixed">
         <tbody class="divide-y divide-slate-100">
           <tr v-for="(m, index) in measurements" :key="index" class="hover:bg-slate-50 transition-colors">
@@ -152,20 +152,20 @@ watch(() => props.currentValue, (newVal) => {
 </template>
 
 <style scoped>
-.custom-scrollbar {
+.scrollbar {
   scrollbar-gutter: stable;
 }
-.custom-scrollbar::-webkit-scrollbar {
+.scrollbar::-webkit-scrollbar {
   width: 6px;
 }
-.custom-scrollbar::-webkit-scrollbar-track {
+.scrollbar::-webkit-scrollbar-track {
   background: transparent;
 }
-.custom-scrollbar::-webkit-scrollbar-thumb {
+.scrollbar::-webkit-scrollbar-thumb {
   background: #e2e8f0;
   border-radius: 10px;
 }
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
+.scrollbar::-webkit-scrollbar-thumb:hover {
   background: #cbd5e1;
 }
 </style>
