@@ -34,6 +34,7 @@ const navigation = [
   { name: 'Statistiken', href: '/statistics' },
   { name: 'Warnungen', href: '/alerts' },
   { name: 'Hilfe', href: '/help' },
+  {name: 'Warnung', href: '/warning'}
 ]
 </script>
 
