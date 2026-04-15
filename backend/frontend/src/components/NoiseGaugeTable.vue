@@ -3,7 +3,7 @@ import { ref, watch} from 'vue';
 
 
 const props = defineProps<{
-  currentValue: number;
+noiseData:any;
   isConnected: boolean;
 }>();
 
@@ -15,96 +15,62 @@ interface Measurement {
   textColor: string;
 }
 
-const measurements = ref<Measurement[]>([
-    /** 
- {
-    timestamp: "14:05:22",
-    value: 82.4,
-    status: "Zu Laut",
-    colorClass: "text-[#196D25] border-[#196D25]/30 bg-[#196D25]/10",
-    textColor: "text-[#196D25]"
-  },
-  {
-    timestamp: "14:04:10",
-    value: 55.2,
-    status: "Ruhig",
-    colorClass: "text-[#B3DA49] border-[#B3DA49]/30 bg-[#B3DA49]/10",
-    textColor: "text-[#B3DA49]"
-  },
-  {
-    timestamp: "14:05:22",
-    value: 82.4,
-    status: "Zu Laut",
-    colorClass: "text-[#196D25] border-[#196D25]/30 bg-[#196D25]/10",
-    textColor: "text-[#196D25]"
-  },
-  {
-    timestamp: "14:04:10",
-    value: 55.2,
-    status: "Ruhig",
-    colorClass: "text-[#B3DA49] border-[#B3DA49]/30 bg-[#B3DA49]/10",
-    textColor: "text-[#B3DA49]"
-  },
-    {
-        timestamp: "14:03:45",
-        value: 68.9,
-        status: "Erhöht",
-        colorClass: "text-[#49982F] border-[#49982F]/30 bg-[#49982F]/10",
-        textColor: "text-[#49982F]"
-    }
-    ,
- {    timestamp: "14:02:30",
-    value: 72.1,
-    status: "Erhöht",
-    colorClass: "text-[#49982F] border-[#49982F]/30 bg-[#49982F]/10",
-    textColor: "text-[#49982F]"
-  }*/
-]);
+const measurements = ref<Measurement[]>([]);
 
-const getColorData = (val: number) => {
-  if (val <= 60) {
-    return {
-      status: 'Ruhig',
-      badge: 'text-[#B3DA49] border-[#B3DA49]/30 bg-[#B3DA49]/10',
-      text: 'text-[#B3DA49]'
-    };
-  } else if (val <= 80) {
-    return {
-      status: 'Erhöht',
-      badge: 'text-[#49982F] border-[#49982F]/30 bg-[#49982F]/10',
-      text: 'text-[#49982F]'
-    };
-  } else {
-    return {
-      status: 'Zu Laut',
-      badge: 'text-[#196D25] border-[#196D25]/30 bg-[#196D25]/10',
-      text: 'text-[#196D25]'
-    };
-  }
+/**
+ * Status-Mapping: Hier wird der Status aus dem Backend ('GREEN', 'YELLOW', 'RED') 
+ * auf deine UI-Labels und Tailwind-Klassen umgewandelt.  
+ */
+const statusConfig: Record<string, { label: string, badge: string, text: string }> = {
+  'GREEN': {
+    label: 'Ruhig',
+    badge: 'text-emerald-600 border-emerald-200 bg-emerald-50',
+    text: 'text-emerald-600'
+  },
+  'YELLOW': {
+    label: 'Erhöht',
+    badge: 'text-amber-600 border-amber-200 bg-amber-50',
+    text: 'text-amber-600'
+  },
+  'RED': {
+    label: 'Zu Laut',
+    badge: 'text-rose-600 border-rose-200 bg-rose-50',
+    text: 'text-rose-600'
+  } 
 };
 
 
-watch(() => props.currentValue, (newVal) => {
-  if (!props.isConnected) return; 
+watch(() => props.noiseData, (newVal) => {
+  if (!props.isConnected || !newVal) return; 
+ // Zeitstempel formatieren (falls vorhanden) oder aktuellen Zeitpunkt verwenden
+ const timestamp = newVal.time 
+    ? new Date(newVal.time).toLocaleTimeString('de-DE') 
+    : new Date().toLocaleTimeString('de-DE');
 
-  const now = new Date().toLocaleTimeString('de-DE');
- const data = getColorData(newVal);
+  const backendStatus = String(newVal.status || 'GREEN').toUpperCase();
+  
+  // Falls der Backend-Status unbekannt ist, defaulten wir auf 'GREEN'
+  const config = statusConfig[backendStatus] ?? statusConfig['GREEN']!;
 
   // Neuen Wert oben einfügen
   measurements.value.unshift({
-    timestamp: now,
-    value: newVal,
-    status: data.status,
-    colorClass: data.badge,
-    textColor: data.text
+    timestamp: timestamp,
+    value: newVal.value,
+    status: config.label,
+    colorClass: config.badge,
+    textColor: config.text
   });
 
   // Liste begrenzen ????
   if (measurements.value.length > 50) {
     measurements.value.pop();
   }
-});
-</script><template>
+}, { immediate: true, deep: true });
+
+
+</script>
+
+<template>
   <div class="w-full bg-white rounded-xl border border-slate-200 shadow-lg overflow-hidden flex flex-col max-h-[340px]">
     
     <table class="w-full text-left table-fixed border-b border-slate-100">

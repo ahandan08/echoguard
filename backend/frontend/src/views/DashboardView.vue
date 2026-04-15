@@ -5,10 +5,9 @@ import NoiseGaugeTable from "@/components/NoiseGaugeTable.vue";
 import { useNoiseWebSocket } from "@/services/api"; 
 
 
-const { noiseValue, isConnected, connect, disconnect } = useNoiseWebSocket();
+const { noiseData, isConnected, connect, disconnect } = useNoiseWebSocket();
 
 onMounted(() => {
-
   connect();
 });
 
@@ -30,11 +29,11 @@ onUnmounted(() => {
     </header>
 
     <div class="w-full bg-white max-w-2xl flex justify-center rounded-xl border border-slate-200 shadow-lg p-6 mb-2">
-      <NoiseGauge :value="noiseValue" :isConnected="isConnected" />
+      <NoiseGauge :value="noiseData?.value ?? 0" :isConnected="isConnected" />
     </div>
 
     <div class="w-full  max-w-4xl mt-6 ">
-      <NoiseGaugeTable :currentValue="noiseValue" :isConnected="isConnected" />
+      <NoiseGaugeTable :noiseData="noiseData" :isConnected="isConnected" />
     </div>
 
   </div>
