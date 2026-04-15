@@ -29,6 +29,12 @@ const router = createRouter({
       component: HelpView,
     },
     {
+      path: '/liveView',
+      name: 'liveView',
+      component: () => import('../views/DashboardView.vue'),
+    },
+
+    {
       path:'/warning',
       name :'warning',
       component:WarnungView.vue,
