@@ -5,6 +5,9 @@ import org.springframework.boot.context.event.ApplicationReadyEvent;
 import org.springframework.context.event.EventListener;
 import org.springframework.stereotype.Component;
 
+import java.time.Instant;
+import java.time.LocalDateTime;
+
 /**
  * Zeigt beim Start eine farbige Loading-Animation + dein Banner.
  */
@@ -55,6 +58,7 @@ public class StartupLogger {
                 """ + RESET, port, port, port);
 
         System.out.println();
+        System.out.println(LocalDateTime.now());
         System.out.println(GREEN + BOLD + "✔ EchoGuard Backend erfolgreich gestartet!" + RESET);
     }
 }
