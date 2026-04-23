@@ -1,51 +1,42 @@
+```vue
 <script setup lang="ts">
-  defineProps<{}>()
+import { ref, computed } from 'vue'
+import {
+  BookOpenIcon,
+  ExclamationTriangleIcon,
+  ChartBarIcon,
+  PlayIcon
+} from '@heroicons/vue/24/outline'
 
-  import { ref, computed } from 'vue'
-
-/* SIMPLE ICONS (Heroicons style inline) */
-const BookIcon = {
-  template: `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-    <path d="M12 6v12M6 6h12" />
-  </svg>`
+type Card = {
+  title: string
+  desc: string
+  icon: any
 }
 
-const WarningIcon = {
-  template: `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-    <path d="M12 9v4m0 4h.01M10.29 3.86l-7.4 12.8A1 1 0 004 18h16a1 1 0 00.87-1.5l-7.4-12.8a1 1 0 00-1.74 0z"/>
-  </svg>`
-}
-
-const ChartIcon = {
-  template: `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-    <path d="M3 3v18h18M9 17V9m4 8V5m4 12v-6"/>
-  </svg>`
-}
-
-const PlayIcon = {
-  template: `<svg fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
-    <path d="M5 3l14 9-14 9V3z"/>
-  </svg>`
+type FAQ = {
+  question: string
+  answer: string
 }
 
 const search = ref('')
-const active = ref(null)
+const active = ref<number | null>(null)
 
-const cards = [
+const cards: Card[] = [
   {
     title: 'Anleitung',
     desc: 'Schritt-für-Schritt Hilfe zur Nutzung',
-    icon: BookIcon
+    icon: BookOpenIcon
   },
   {
     title: 'Gerät funktioniert nicht',
     desc: 'Fehlerbehebung für dein Gerät',
-    icon: WarningIcon
+    icon: ExclamationTriangleIcon
   },
   {
     title: 'Messwerte unplausibel',
     desc: 'Probleme mit Daten verstehen',
-    icon: ChartIcon
+    icon: ChartBarIcon
   },
   {
     title: 'Messungen starten nicht',
@@ -54,7 +45,7 @@ const cards = [
   }
 ]
 
-const faq = [
+const faq: FAQ[] = [
   {
     question: 'Wo kann ich das Gerät verwenden?',
     answer: 'Du kannst es in Innenräumen und unter normalen Bedingungen nutzen.'
@@ -69,8 +60,13 @@ const faq = [
   }
 ]
 
-const toggle = (i) => {
+const toggle = (i: number) => {
   active.value = active.value === i ? null : i
+}
+
+const handleCardClick = (item: Card) => {
+  console.log('Clicked:', item.title)
+  // später: router.push(...) oder Filter setzen
 }
 
 const filteredCards = computed(() =>
@@ -107,12 +103,12 @@ const filteredFaq = computed(() =>
       <div
         v-for="item in filteredCards"
         :key="item.title"
-        class="bg-white rounded-2xl p-6 shadow-md hover:shadow-xl transition duration-200 cursor-pointer group"
+        @click="handleCardClick(item)"
+        class="bg-white rounded-2xl p-6 shadow-md hover:shadow-xl hover:-translate-y-1 transition duration-200 cursor-pointer group"
       >
         <div
           class="w-12 h-12 flex items-center justify-center rounded-full bg-green-100 text-green-600 mb-4 group-hover:scale-110 transition"
         >
-          <!-- Icon -->
           <component :is="item.icon" class="w-6 h-6" />
         </div>
 
@@ -124,6 +120,14 @@ const filteredFaq = computed(() =>
         </p>
       </div>
     </section>
+
+    <!-- EMPTY STATE -->
+    <div
+      v-if="!filteredCards.length && !filteredFaq.length"
+      class="text-center text-gray-400 mt-10"
+    >
+      Keine Ergebnisse gefunden
+    </div>
 
     <!-- FAQ -->
     <section class="max-w-3xl mx-auto px-4 py-12">
@@ -171,11 +175,10 @@ const filteredFaq = computed(() =>
   </div>
 </template>
 
-
-<style> 
+<style>
 .fade-enter-active,
 .fade-leave-active {
-  transition: all 0.2s ease;
+  transition: all 0.25s ease;
 }
 .fade-enter-from,
 .fade-leave-to {
