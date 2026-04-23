@@ -1,6 +1,6 @@
 ```vue
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, nextTick } from 'vue'
 import {
   BookOpenIcon,
   ExclamationTriangleIcon,
@@ -12,61 +12,69 @@ type Card = {
   title: string
   desc: string
   icon: any
-}
-
-type FAQ = {
-  question: string
-  answer: string
+  id: string
 }
 
 const search = ref('')
 const active = ref<number | null>(null)
+const highlighted = ref<string | null>(null)
 
+/* CARDS mit IDs */
 const cards: Card[] = [
   {
+    id: 'anleitung',
     title: 'Anleitung',
     desc: 'Schritt-für-Schritt Hilfe zur Nutzung',
     icon: BookOpenIcon
   },
   {
+    id: 'geraet',
     title: 'Gerät funktioniert nicht',
     desc: 'Fehlerbehebung für dein Gerät',
     icon: ExclamationTriangleIcon
   },
   {
+    id: 'messwerte',
     title: 'Messwerte unplausibel',
     desc: 'Probleme mit Daten verstehen',
     icon: ChartBarIcon
   },
   {
+    id: 'messung',
     title: 'Messungen starten nicht',
     desc: 'Startprobleme beheben',
     icon: PlayIcon
   }
 ]
 
-const faq: FAQ[] = [
+/* FAQ bleibt gleich */
+const faq = [
   {
     question: 'Wo kann ich das Gerät verwenden?',
-    answer: 'Du kannst es in Innenräumen und unter normalen Bedingungen nutzen.'
+    answer: 'Du kannst es in Innenräumen nutzen.'
   },
   {
     question: 'Warum startet meine Messung nicht?',
     answer: 'Überprüfe Stromversorgung und Verbindung.'
-  },
-  {
-    question: 'Wie interpretiere ich die Werte?',
-    answer: 'Die Werte hängen von Umgebung und Sensor ab.'
   }
 ]
 
-const toggle = (i: number) => {
-  active.value = active.value === i ? null : i
+/* Scroll Funktion */
+const handleCardClick = async (id: string) => {
+  await nextTick()
+  const el = document.getElementById(id)
+  if (!el) return
+
+  el.scrollIntoView({ behavior: 'smooth', block: 'start' })
+
+  highlighted.value = id
+  setTimeout(() => {
+    highlighted.value = null
+  }, 1500)
 }
 
-const handleCardClick = (item: Card) => {
-  console.log('Clicked:', item.title)
-  // später: router.push(...) oder Filter setzen
+const toggle = (i: number) => {
+  active.value = active.value === i ? null : i
 }
 
 const filteredCards = computed(() =>
@@ -102,13 +110,11 @@ const filteredFaq = computed(() =>
     <section class="max-w-5xl mx-auto px-4 -mt-10 grid gap-6 sm:grid-cols-2">
       <div
         v-for="item in filteredCards"
-        :key="item.title"
-        @click="handleCardClick(item)"
-        class="bg-white rounded-2xl p-6 shadow-md hover:shadow-xl hover:-translate-y-1 transition duration-200 cursor-pointer group"
+        :key="item.id"
+        @click="handleCardClick(item.id)"
+        class="bg-white rounded-2xl p-6 shadow-md hover:shadow-xl hover:-translate-y-1 transition cursor-pointer group"
       >
-        <div
-          class="w-12 h-12 flex items-center justify-center rounded-full bg-green-100 text-green-600 mb-4 group-hover:scale-110 transition"
-        >
+        <div class="w-12 h-12 flex items-center justify-center rounded-full bg-green-100 text-green-600 mb-4 group-hover:scale-110 transition">
           <component :is="item.icon" class="w-6 h-6" />
         </div>
 
@@ -121,16 +127,49 @@ const filteredFaq = computed(() =>
       </div>
     </section>
 
-    <!-- EMPTY STATE -->
-    <div
-      v-if="!filteredCards.length && !filteredFaq.length"
-      class="text-center text-gray-400 mt-10"
-    >
-      Keine Ergebnisse gefunden
-    </div>
+    <!-- CONTENT SECTIONS -->
+    <section class="max-w-3xl mx-auto px-4 py-16 space-y-12">
+
+      <!-- Anleitung -->
+      <div
+        id="anleitung"
+        :class="sectionClass('anleitung')"
+      >
+        <h2 class="text-xl font-semibold mb-3">Anleitung</h2>
+        <p>Hier steht deine Schritt-für-Schritt Anleitung...</p>
+      </div>
+
+      <!-- Gerät -->
+      <div
+        id="geraet"
+        :class="sectionClass('geraet')"
+      >
+        <h2 class="text-xl font-semibold mb-3">Gerät funktioniert nicht</h2>
+        <p>Checke Strom, Verbindung und Neustart...</p>
+      </div>
+
+      <!-- Messwerte -->
+      <div
+        id="messwerte"
+        :class="sectionClass('messwerte')"
+      >
+        <h2 class="text-xl font-semibold mb-3">Messwerte unplausibel</h2>
+        <p>Kalibrierung prüfen und Umgebung beachten...</p>
+      </div>
+
+      <!-- Messung -->
+      <div
+        id="messung"
+        :class="sectionClass('messung')"
+      >
+        <h2 class="text-xl font-semibold mb-3">Messungen starten nicht</h2>
+        <p>Sensor prüfen und App neu starten...</p>
+      </div>
+
+    </section>
 
     <!-- FAQ -->
-    <section class="max-w-3xl mx-auto px-4 py-12">
+    <section class="max-w-3xl mx-auto px-4 pb-16">
       <h2 class="text-2xl font-semibold mb-6">
         Häufig gestellte Fragen
       </h2>
@@ -143,29 +182,15 @@ const filteredFaq = computed(() =>
         >
           <button
             @click="toggle(index)"
-            class="w-full flex justify-between items-center px-5 py-4 text-left"
+            class="w-full flex justify-between items-center px-5 py-4"
           >
-            <span class="font-medium">
-              {{ q.question }}
-            </span>
+            <span>{{ q.question }}</span>
 
-            <svg
-              class="w-5 h-5 transition-transform"
-              :class="{ 'rotate-180': active === index }"
-              fill="none"
-              stroke="currentColor"
-              stroke-width="2"
-              viewBox="0 0 24 24"
-            >
-              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
-            </svg>
+            <span :class="{ 'rotate-180': active === index }">⌄</span>
           </button>
 
           <transition name="fade">
-            <div
-              v-if="active === index"
-              class="px-5 pb-4 text-gray-600 text-sm"
-            >
+            <div v-if="active === index" class="px-5 pb-4 text-gray-600">
               {{ q.answer }}
             </div>
           </transition>
@@ -174,6 +199,21 @@ const filteredFaq = computed(() =>
     </section>
   </div>
 </template>
+
+<script lang="ts">
+export default {
+  methods: {
+    sectionClass(id: string) {
+      return [
+        'p-6 rounded-xl transition',
+        this.highlighted === id
+          ? 'bg-green-100 ring-2 ring-green-400'
+          : 'bg-white'
+      ]
+    }
+  }
+}
+</script>
 
 <style>
 .fade-enter-active,
