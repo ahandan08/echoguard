@@ -1,26 +1,22 @@
 <script setup lang="ts">
-import { ref, watch} from 'vue';
-
+import { ref, watch } from 'vue';
 
 const props = defineProps<{
-noiseData:any;
+  history: any[]; // Array von NoiseData
   isConnected: boolean;
 }>();
 
 interface Measurement {
   timestamp: string;
   value: number;
-  status: string;
-  colorClass: string;
-  textColor: string;
+  statusLabel: string;
+  badgeClass: string;
+  textColour: string;
 }
 
 const measurements = ref<Measurement[]>([]);
 
-/**
- * Status-Mapping: Hier wird der Status aus dem Backend ('GREEN', 'YELLOW', 'RED') 
- * auf deine UI-Labels und Tailwind-Klassen umgewandelt.  
- */
+
 const statusConfig: Record<string, { label: string, badge: string, text: string }> = {
   'GREEN': {
     label: 'Ruhig',
@@ -40,39 +36,31 @@ const statusConfig: Record<string, { label: string, badge: string, text: string 
 };
 
 
-watch(() => props.noiseData, (newVal) => {
-  if (!props.isConnected || !newVal) return; 
- // Zeitstempel formatieren (falls vorhanden) oder aktuellen Zeitpunkt verwenden
- const timestamp = newVal.time 
-    ? new Date(newVal.time).toLocaleTimeString('de-DE') 
-    : new Date().toLocaleTimeString('de-DE');
+watch(() => props.history, (newList) => {
+  if (!newList || newList.length === 0) return;
 
-  const backendStatus = String(newVal.status || 'GREEN').toUpperCase();
-  
-  // Falls der Backend-Status unbekannt ist, defaulten wir auf 'GREEN'
-  const config = statusConfig[backendStatus] ?? statusConfig['GREEN']!;
+measurements.value = newList.map(item => {
+    const backendStatus = String(item.status || 'GREEN').toUpperCase();
+    
+    const config = statusConfig[backendStatus] ?? statusConfig['GREEN']!;
 
-  // Neuen Wert oben einfügen
-  measurements.value.unshift({
-    timestamp: timestamp,
-    value: newVal.value,
-    status: config.label,
-    colorClass: config.badge,
-    textColor: config.text
+    const displayTime = item.time 
+      ? new Date(item.time).toLocaleTimeString('de-DE') 
+      : new Date().toLocaleTimeString('de-DE');
+
+    return {
+      timestamp: displayTime,
+      value: Number(item.value || 0),
+      statusLabel: config.label,
+      badgeClass: config.badge,
+      textColour: config.text
+    };
   });
-
-  // Liste begrenzen ????
-  if (measurements.value.length > 50) {
-    measurements.value.pop();
-  }
-}, { immediate: true, deep: true });
-
-
+}, { deep: true, immediate: true });
 </script>
 
 <template>
-  <div class="w-full bg-white rounded-xl border border-slate-200 shadow-lg overflow-hidden flex flex-col max-h-[340px]">
-    
+  <div class="w-full bg-white rounded-xl border border-slate-200 shadow-lg overflow-hidden flex flex-col max-h-[400px]">
     <table class="w-full text-left table-fixed border-b border-slate-100">
       <thead class="bg-slate-50">
         <tr>
@@ -92,7 +80,7 @@ watch(() => props.noiseData, (newVal) => {
             </td>
             
             <td class="w-1/3 px-6 py-4 text-center">
-              <span class="text-lg font-bold" :class="m.textColor">
+              <span class="text-lg font-bold" :class="m.textColour">
                 {{ m.value.toFixed(1) }}
               </span>
               <span class="text-xs text-slate-400 ml-1">dB</span>
@@ -100,9 +88,9 @@ watch(() => props.noiseData, (newVal) => {
             
             <td class="w-1/3 px-6 py-4">
               <div class="flex justify-center">
-                <div :class="['inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[11px] font-semibold', m.colorClass]">
+                <div :class="['inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[11px] font-semibold', m.badgeClass]">
                   <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
-                  {{ m.status }}
+                  {{ m.statusLabel }}
                 </div>
               </div>
             </td>
@@ -116,22 +104,3 @@ watch(() => props.noiseData, (newVal) => {
     </div>
   </div>
 </template>
-
-<style scoped>
-.scrollbar {
-  scrollbar-gutter: stable;
-}
-.scrollbar::-webkit-scrollbar {
-  width: 6px;
-}
-.scrollbar::-webkit-scrollbar-track {
-  background: transparent;
-}
-.scrollbar::-webkit-scrollbar-thumb {
-  background: #e2e8f0;
-  border-radius: 10px;
-}
-.scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #cbd5e1;
-}
-</style>
