@@ -32,7 +32,11 @@ const getOption = (val: number) => ({
     axisLine: {
       lineStyle: {
         width: 18,
-        color: [[0.25, '#B3DA49'], [0.55, '#49982F'], [1, '#196D25']]
+        color: [
+          [0.33, '#B3DA49'], 
+          [0.66, '#49982F'],
+          [1, '#2E6F40']     
+        ]
       }
     },
     detail: {
@@ -48,10 +52,16 @@ const getOption = (val: number) => ({
   }]
 });
 
-// Gauge aktualisieren, wenn sich der Wert ändert
 watch(() => props.value, (newVal) => {
-  chartInstance?.setOption({ series: [{ data: [{ value: newVal }] }] });
+  if (chartInstance) {
+    chartInstance.setOption({
+      series: [{
+        data: [{ value: Number(newVal || 0) }]
+      }]
+    });
+  }
 });
+
 onMounted(() => {
   if (chartRef.value) {
     chartInstance = echarts.init(chartRef.value);
