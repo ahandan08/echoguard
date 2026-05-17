@@ -1,7 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import DashboardView from '../views/DashboardView.vue'
 import StatisticsView from '../views/StatisticsView.vue'
-import AlertsView from '../views/AlertsView.vue'
 import HelpView from '../views/HelpView.vue'
 import WarnungView from '../views/WarnungView.vue'
 
@@ -21,20 +20,14 @@ const router = createRouter({
     {
       path: '/alerts',
       name: 'alerts',
-      component: AlertsView,
+      component: WarnungView,
     },
     {
       path: '/help',
       name: 'help',
       component: HelpView,
     },
-    {
-      path:'/warning',
-      name :'warning',
-      component:WarnungView.vue,
-
-
-    }
+    
   ],
 })
 
