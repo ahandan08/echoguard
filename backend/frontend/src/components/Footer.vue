@@ -9,7 +9,7 @@ defineProps<{}>()
     <!-- Component -->
     <div class="flex-col flex items-center">
       <div class="text-center font-semibold">
-        <a href="javascript:void(0);" class="inline-block px-6 py-2 font-normal text-black transition hover:text-blue-600">
+        <a href="/impressum" class="inline-block px-6 py-2 font-normal text-black transition hover:text-blue-600">
           Impressum
         </a>
         <a href="javascript:void(0);" class="inline-block px-6 py-2 font-normal text-black transition hover:text-blue-600">
@@ -22,7 +22,7 @@ defineProps<{}>()
           Kontakt
         </a>
         <a href="javascript:void(0);" class="inline-block px-6 py-2 font-normal text-black transition hover:text-blue-600">
-          Help
+          Hilfe
         </a>
       </div>
 
