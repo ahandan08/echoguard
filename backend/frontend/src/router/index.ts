@@ -4,6 +4,7 @@ import DashboardView from '../views/DashboardView.vue'
 import ImpressumView from '../views/ImpressumView.vue'
 import HelpView from '../views/HelpView.vue'
 import WarnungView from '../views/WarnungView.vue'
+import DatenschutzView from '../views/DatenschutzView.vue'
 
 const router = createRouter({
   history: createWebHistory(import.meta.env.BASE_URL),
@@ -32,6 +33,11 @@ const router = createRouter({
       path: '/impressum',
       name: 'impressum',
       component: ImpressumView,
+    },
+    {
+      path: '/datenschutz',
+      name: 'datenschutz',
+      component: DatenschutzView,
     }
   ],
 })
