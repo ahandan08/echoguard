@@ -10,28 +10,31 @@ interface Measurement {
   timestamp: string;
   value: number;
   statusLabel: string;
-  badgeClass: string;
+  bgColour: string;
+  borderColour: string;
   textColour: string;
 }
 
 const measurements = ref<Measurement[]>([]);
 
-
-const statusConfig: Record<string, { label: string, badge: string, text: string }> = {
+const statusConfig: Record<string, { label: string, bg: string, border: string, text: string }> = {
   'GREEN': {
     label: 'Ruhig',
-    badge: 'text-emerald-600 border-emerald-200 bg-emerald-50',
-    text: 'text-emerald-600'
+    bg: '#B3DA4915',
+    border: '#B3DA4930',
+    text: '#B3DA49'
   },
   'YELLOW': {
     label: 'Erhöht',
-    badge: 'text-amber-600 border-amber-200 bg-amber-50',
-    text: 'text-amber-600'
+    bg: '#49982F15',
+    border: '#49982F30',
+    text: '#49982F'
   },
   'RED': {
     label: 'Zu Laut',
-    badge: 'text-rose-600 border-rose-200 bg-rose-50',
-    text: 'text-rose-600'
+    bg: '#2E6F4012', 
+    border: '#2E6F4035', 
+    text: '#1B4D2A'
   } 
 };
 
@@ -52,7 +55,8 @@ measurements.value = newList.map(item => {
       timestamp: displayTime,
       value: Number(item.value || 0),
       statusLabel: config.label,
-      badgeClass: config.badge,
+      borderColour: config.border,
+      bgColour: config.bg,
       textColour: config.text
     };
   });
@@ -80,7 +84,7 @@ measurements.value = newList.map(item => {
             </td>
             
             <td class="w-1/3 px-6 py-4 text-center">
-              <span class="text-lg font-bold" :class="m.textColour">
+              <span class="text-lg font-bold" :style="{ color: m.textColour }">
                 {{ m.value.toFixed(1) }}
               </span>
               <span class="text-xs text-slate-400 ml-1">dB</span>
@@ -88,7 +92,7 @@ measurements.value = newList.map(item => {
             
             <td class="w-1/3 px-6 py-4">
               <div class="flex justify-center">
-                <div :class="['inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[11px] font-semibold', m.badgeClass]">
+                <div :class="['inline-flex items-center gap-2 px-3 py-1 rounded-full border text-[11px] font-semibold', m.borderColour]" :style="{ backgroundColor: m.bgColour, color: m.textColour }">
                   <span class="w-1.5 h-1.5 rounded-full bg-current"></span>
                   {{ m.statusLabel }}
                 </div>
