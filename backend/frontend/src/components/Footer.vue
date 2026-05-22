@@ -9,19 +9,19 @@ defineProps<{}>()
     <!-- Component -->
     <div class="flex-col flex items-center">
       <div class="text-center font-semibold">
-        <a href="/impressum" class="inline-block px-6 py-2 font-normal text-black transition hover:text-blue-600">
+        <router-link to="/impressum" class="inline-block px-6 py-2 font-normal text-slate-600 transition hover:text-emerald-600">
           Impressum
-        </a>
-        <a href="/datenschutz" class="inline-block px-6 py-2 font-normal text-black transition hover:text-blue-600">
+        </router-link>
+        <router-link to="/datenschutz" class="inline-block px-6 py-2 font-normal text-slate-600 transition hover:text-emerald-600">
           Datenschutzerklärung
-        </a>
+        </router-link>
       
-        <a href="/kontakt" class="inline-block px-6 py-2 font-normal text-black transition hover:text-blue-600">
+        <router-link to="/kontakt" class="inline-block px-6 py-2 font-normal text-slate-600 transition hover:text-emerald-600">
           Kontakt
-        </a>
-        <a href="/help" class="inline-block px-6 py-2 font-normal text-black transition hover:text-blue-600">
+        </router-link>
+        <router-link to="/help" class="inline-block px-6 py-2 font-normal text-slate-600 transition hover:text-emerald-600">
           Hilfe
-        </a>
+        </router-link>
       </div>
 
       <div class="mb-6 mt-10 border-b border-gray-300 w-48"></div>
