@@ -18,7 +18,7 @@ public class OpenAPIConfig {
                         .version("1.0")
                         .description("""
                                     ## EchoGuard Monitoring System
-                                    
+                                        
                                     Diese API ermöglicht den Zugriff auf Lärmmessdaten in Echtzeit und als historische Aggregate.
                                     
                                     ---

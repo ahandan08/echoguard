@@ -1,56 +1,84 @@
-<script setup lang="ts">
-defineProps<{}>()
-</script>
-
 <template>
-  <footer class="block">
-  <!-- Container -->
-  <div class="py-12 md:py-12 mx-auto w-full max-w-7xl px-5 md:px-10">
-    <!-- Component -->
-    <div class="flex-col flex items-center">
-      <div class="text-center font-semibold">
-        <router-link to="/impressum" class="inline-block px-6 py-2 font-normal text-slate-600 transition hover:text-emerald-600">
-          Impressum
-        </router-link>
-        <router-link to="/datenschutz" class="inline-block px-6 py-2 font-normal text-slate-600 transition hover:text-emerald-600">
-          Datenschutzerklärung
-        </router-link>
-      
-        <router-link to="/kontakt" class="inline-block px-6 py-2 font-normal text-slate-600 transition hover:text-emerald-600">
-          Kontakt
-        </router-link>
-        <router-link to="/help" class="inline-block px-6 py-2 font-normal text-slate-600 transition hover:text-emerald-600">
-          Hilfe
-        </router-link>
+  <footer class="site-footer">
+    <div class="site-footer__inner">
+      <div>
+        <p class="site-footer__label">EchoGuard</p>
+        <p class="site-footer__copy">Laermmonitoring fuer Schul- und Projektraeume.</p>
       </div>
 
-      <div class="mb-6 mt-10 border-b border-gray-300 w-48"></div>
-      <div class="mb-8 grid-cols-4 grid-flow-col grid max-w-52 gap-8 mx-auto">
-        <a href="https://www.facebook.com/tgmhtl/" class="mx-auto flex-col flex max-w-6 items-center justify-center text-black">
-          <img src="https://assets.website-files.com/6458c625291a94a195e6cf3a/6458c625291a945b4ae6cf7b_Vector-1.svg" alt="" class="inline-block" />
-        </a>
-        <a href="https://www.instagram.com/tgmhit/" class="mx-auto flex-col flex max-w-6 items-center justify-center text-black">
-          <img src="https://assets.website-files.com/6458c625291a94a195e6cf3a/6458c625291a945560e6cf77_Vector.svg" alt="" class="inline-block" />
-        </a>
-        <a href="https://www.youtube.com/@tgmhit" class="mx-auto flex-col flex max-w-6 items-center justify-center text-black">
-          <img src="@/assets/youtube.png" alt="" class="inline-block" />
-        </a>
-        <a href="https://github.com/CxYeat/echoguard" class="mx-auto flex-col flex max-w-6 items-center justify-center text-black">
-          <img src="@/assets/github-logo.png" alt="" class="inline-block" />
-        </a>
-      </div>
-      <p class="text-sm sm:text-base">
-        © Copyright 2026. All rights reserved.
-      </p>
+      <nav class="site-footer__links" aria-label="Rechtliches und Support">
+        <router-link to="/impressum">Impressum</router-link>
+        <router-link to="/datenschutz">Datenschutz</router-link>
+        <router-link to="/help">Hilfe</router-link>
+        <a href="https://github.com/CxYeat/echoguard" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+
+      <p class="site-footer__year">&copy; {{ new Date().getFullYear() }}</p>
     </div>
-  </div>
-</footer>
-
-
+  </footer>
 </template>
 
-
 <style scoped>
+.site-footer {
+  border-top: 1px solid rgba(23, 32, 29, 0.1);
+  background: rgba(247, 249, 244, 0.72);
+}
 
+.site-footer__inner {
+  width: 100%;
+  max-width: 1180px;
+  min-height: 84px;
+  margin: 0 auto;
+  padding: 18px 20px;
+  display: grid;
+  grid-template-columns: 1fr auto auto;
+  align-items: center;
+  gap: 22px;
+}
 
+.site-footer__label {
+  color: var(--eg-ink);
+  font-weight: 700;
+}
+
+.site-footer__copy,
+.site-footer__year {
+  color: var(--eg-muted);
+  font-size: 0.82rem;
+}
+
+.site-footer__links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 14px;
+}
+
+.site-footer__links a {
+  color: var(--eg-muted);
+  text-decoration: none;
+  font-size: 0.82rem;
+  font-weight: 700;
+  transition: color 160ms ease;
+}
+
+.site-footer__links a:hover {
+  color: var(--eg-green-dark);
+}
+
+.site-footer__year {
+  font-family: "IBM Plex Mono", monospace;
+  font-weight: 700;
+}
+
+@media (max-width: 720px) {
+  .site-footer__inner {
+    grid-template-columns: 1fr;
+    align-items: start;
+  }
+
+  .site-footer__links {
+    justify-content: start;
+  }
+}
 </style>

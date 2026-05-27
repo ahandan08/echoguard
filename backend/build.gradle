@@ -37,6 +37,8 @@ dependencies {
     //OpenAPI - Scalar UI
     implementation 'org.springdoc:springdoc-openapi-starter-webmvc-ui:3.0.0'
 
+    implementation 'org.apache.commons:commons-lang3:3.17.0'
+
     compileOnly 'org.projectlombok:lombok:1.18.30'
     annotationProcessor 'org.projectlombok:lombok:1.18.30'
 

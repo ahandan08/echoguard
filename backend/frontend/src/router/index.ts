@@ -1,6 +1,6 @@
 import { createRouter, createWebHistory } from 'vue-router'
 import DashboardView from '../views/DashboardView.vue'
-//import StatisticsView from '../views/StatisticsView.vue'
+import StatisticsView from '../views/StatisticsView.vue'
 import ImpressumView from '../views/ImpressumView.vue'
 import HelpView from '../views/HelpView.vue'
 import WarnungView from '../views/WarnungView.vue'
@@ -14,11 +14,11 @@ const router = createRouter({
       name: 'dashboard',
       component: DashboardView,
     },
-   /** {
+    {
       path: '/statistics',
       name: 'statistics',
       component: StatisticsView,
-    }, */
+    },
     {
       path: '/alerts',
       name: 'alerts',

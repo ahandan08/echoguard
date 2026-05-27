@@ -15,7 +15,6 @@ import java.time.LocalDateTime;
 public class StartupLogger {
 
     private static final String GREEN = "\u001B[32m";
-    private static final String CYAN  = "\u001B[36m";
     private static final String RESET = "\u001B[0m";
     private static final String BOLD  = "\u001B[1m";
 
@@ -23,42 +22,18 @@ public class StartupLogger {
     private int port;
 
     @EventListener(ApplicationReadyEvent.class)
-    public void onApplicationReady() throws InterruptedException {
-        // Kleine Loading-Animation (ca. 1–1.5 Sekunden)
-        String[] spinner = {"⠋", "⠙", "⠹", "⠸", "⠼", "⠴", "⠦", "⠧", "⠇", "⠏"};
-        System.out.print(GREEN + "Starting EchoGuard ");
-        for (int i = 0; i < 12; i++) {
-            System.out.print("\r" + GREEN + "Starting EchoGuard " + spinner[i % spinner.length] + RESET);
-            Thread.sleep(120); // schneller/schöner Spin
-        }
-        System.out.println("\r" + GREEN + "Starting EchoGuard " + "✔" + RESET);
+    public void onApplicationReady() {
         System.out.println();
-
-        // Dein großes Banner – Zeile für Zeile, damit nichts abgeschnitten wird
-        System.out.println(GREEN + """
-                ███████╗ ██████╗██╗  ██╗ ██████╗  ██████╗ ██╗   ██╗ █████╗ ██████╗ ██████╗ 
-                ██╔════╝██╔════╝██║  ██║██╔═══██╗██╔════╝ ██║   ██║██╔══██╗██╔══██╗██╔══██╗
-                █████╗  ██║     ███████║██║   ██║██║  ███╗██║   ██║███████║██████╔╝██║  ██║
-                ██╔══╝  ██║     ██╔══██║██║   ██║██║   ██║██║   ██║██╔══██║██╔══██╗██║  ██║
-                ███████╗╚██████╗██║  ██║╚██████╔╝╚██████╔╝╚██████╔╝██║  ██║██║  ██║██████╔╝
-                ╚══════╝ ╚═════╝╚═╝  ╚═╝ ╚═════╝  ╚═════╝  ╚═════╝ ╚═╝  ╚═╝╚═╝  ╚═╝╚═════╝ 
-                """ + RESET);
-
-        // Info-Box
-        System.out.printf(GREEN + """
-                ╔════════════════════════════════════════════════════════════╗
-                ║                  EchoGuard Backend ist bereit              ║
-                ╟────────────────────────────────────────────────────────────╢
-                ║  HTTP Server:      http://localhost:%d                   ║
-                ║  Swagger UI:       http://localhost:%d/api-docs          ║
-                ║  WebSocket:        ws://localhost:%d/ws/noise            ║
-                ║  Live-Topic:       /topic/sensor-raw (~500ms)              ║
-                ║  Database:         TimescaleDB (verbunden)                 ║
-                ╚════════════════════════════════════════════════════════════╝
-                """ + RESET, port, port, port);
-
+        System.out.println(GREEN + "------------------------------------------------------------" + RESET);
+        System.out.println(GREEN + BOLD + " EchoGuard Backend Services Started" + RESET);
+        System.out.println(GREEN + "------------------------------------------------------------" + RESET);
+        System.out.printf("  Local Server:  http://localhost:%d\n", port);
+        System.out.printf("  API Docs:      http://localhost:%d/api-docs\n", port);
+        System.out.printf("  WebSocket:     ws://localhost:%d/ws/noise\n", port);
+        System.out.println("  Database:      TimescaleDB Connected");
+        System.out.println("  Status:        Ready to receive sensor payloads");
+        System.out.println(GREEN + "------------------------------------------------------------" + RESET);
+        System.out.println("  Time:          " + LocalDateTime.now());
         System.out.println();
-        System.out.println(LocalDateTime.now());
-        System.out.println(GREEN + BOLD + "✔ EchoGuard Backend erfolgreich gestartet!" + RESET);
     }
 }

@@ -19,6 +19,8 @@ public interface SensorAnalysisRepository extends JpaRepository<SensorAnalysisEn
 
     Optional<SensorAnalysisEntity> findFirstByOrderByTimeDesc();
 
+    Optional<SensorAnalysisEntity> findFirstByTimeAfterOrderByTimeDesc(Instant time);
+
     List<SensorAnalysisEntity> findByTimeBetweenOrderByTimeDesc(Instant start, Instant end);
 
     List<SensorAnalysisEntity> findByTimeAfterOrderByTimeDesc(Instant since);

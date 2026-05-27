@@ -1,186 +1,126 @@
 <template>
-  <div class="privacy-card">
-    <header class="privacy-header">
-      <div class="status-badge">Schulprojekt-Hinweis</div>
-      <p class="lead">Informationen darüber, wie <strong class="brand-text">EchoGuard</strong> mit Daten umgeht.</p>
-    </header>
+  <article class="legal-card">
+    <div class="legal-card__summary">
+      <p class="section-label">Schulprojekt-Hinweis</p>
+      <p>
+        EchoGuard verarbeitet keine Audioinhalte, sondern ausschliesslich abstrakte Messwerte zur Anzeige im
+        Dashboard.
+      </p>
+    </div>
 
-    <div class="privacy-content">
-      
-      <section class="privacy-section">
+    <div class="legal-card__sections">
+      <section>
         <h2>1. Allgemeine Informationen</h2>
         <p>
-          Der Schutz von Daten hat bei diesem Schulprojekt einen hohen Stellenwert. Da es sich um eine reine Bildungsarbeit handelt, werden im Rahmen dieses Webauftritts so wenige Daten wie möglich erhoben.
+          Der Schutz von Daten hat bei diesem Schulprojekt einen hohen Stellenwert. Im Rahmen dieses Webauftritts
+          werden so wenige Daten wie moeglich erhoben.
         </p>
       </section>
 
-      <section class="privacy-section">
-        <h2>2. Datenverarbeitung und ML-Lärmanalyse</h2>
+      <section>
+        <h2>2. Datenverarbeitung und ML-Laermanalyse</h2>
         <p>
-          Unsere Messstation erfasst den aktuellen Schalldruckpegel der Umgebung für reine Live-Messungen. Die erhobenen Werte werden mittels Machine-Learning-Algorithmen (ML) analysiert, um Muster zu erkennen und automatische Lärmanalysen in Form von Statistiken auf dem Dashboard anzuzeigen.
+          Die Messstation erfasst den aktuellen Schalldruckpegel der Umgebung. Die erhobenen Werte werden mittels
+          Machine-Learning-Algorithmen analysiert, um Muster zu erkennen und automatische Laermanalysen im Dashboard
+          darzustellen.
         </p>
-        <div class="important-note">
-          <span class="note-title">Wichtig:</span> Es werden zu keinem Zeitpunkt Audioaufnahmen, Gespräche oder sonstige personenbezogene Tondaten aufgezeichnet, gestreamt oder gespeichert. Die ML-Analyse verarbeitet ausschließlich anonyme Pegeldaten.
+        <div class="legal-note">
+          Es werden zu keinem Zeitpunkt Audioaufnahmen, Gespraeche oder personenbezogene Tondaten aufgezeichnet,
+          gestreamt oder gespeichert. Die Analyse verarbeitet ausschliesslich anonyme Pegeldaten.
         </div>
       </section>
 
-      <section class="privacy-section">
+      <section>
         <h2>3. Live-Monitor und Statistiken</h2>
         <p>
-          Die im System verarbeiteten Daten dienen ausschließlich der grafischen Darstellung auf unserer Plattform. Die gezeigten Statistiken und Diagramme sind vollständig anonymisiert und lassen keinerlei Rückschlüsse auf einzelne Personen oder konkrete Gespräche zu.
+          Die verarbeiteten Daten dienen der grafischen Darstellung auf der Plattform. Statistiken und Diagramme sind
+          anonymisiert und lassen keine Rueckschluesse auf einzelne Personen oder konkrete Gespraeche zu.
         </p>
       </section>
 
-      <section class="privacy-section">
+      <section>
         <h2>4. Deine Rechte (DSGVO Österreich)</h2>
         <p>
-          Da es sich um ein Schulprojekt handelt, kannst du dich bei Fragen zu den angezeigten Messwerten, den ML-Analysen oder zur Website jederzeit an das Projekt-Team wenden. Dir stehen grundsätzlich die Rechte auf Auskunft, Berichtigung, Löschung und Einschränkung zu.
+          Bei Fragen zu Messwerten, ML-Analysen oder zur Website kannst du dich jederzeit an das Projekt-Team wenden.
+          Grundsaetzlich bestehen Rechte auf Auskunft, Berichtigung, Loeschung und Einschraenkung.
         </p>
       </section>
-
     </div>
 
-    <section class="info-section help-box">
-      <h2>Fragen zur Datensicherheit?</h2>
-      <p>
-        Wenn Sie nähere Informationen zum Schutz der Privatsphäre oder der Anonymisierung der Messdaten benötigen, besuchen Sie unsere 
-        <router-link to="/help" class="help-link">Help-Seite</router-link> oder wenden Sie sich direkt an unser Projekt-Team.
-      </p>
-    </section>
-
-    <footer class="privacy-footer">
-      <p>© EchoGuard Projekt - Erstellt nach bestem Wissen für Bildungszwecke.</p>
+    <footer class="legal-card__footer">
+      <span>Fragen zur Datensicherheit?</span>
+      <router-link to="/help">Zur Hilfe</router-link>
     </footer>
-  </div>
+  </article>
 </template>
 
-<script setup lang="ts">
-
-</script>
-
 <style scoped>
-.privacy-card {
-  width: 100%;
-  background: #ffffff;
-  padding: 40px;
-  border-radius: 16px;
-  box-shadow: 0 10px 30px rgba(25, 109, 37, 0.05);
-  border-top: 5px solid #49982F;
-  box-sizing: border-box;
+.legal-card {
+  border: 1px solid var(--eg-line);
+  border-radius: var(--eg-radius);
+  background: rgba(251, 252, 248, 0.94);
+  box-shadow: var(--eg-shadow-soft);
+  overflow: hidden;
 }
 
-.status-badge {
-  display: inline-block;
-  background: #f0f7db;
-  color: #196D25;
-  font-size: 12px;
-  font-weight: 700;
-  padding: 4px 12px;
-  border-radius: 20px;
-  margin-bottom: 12px;
-  text-transform: uppercase;
-  border: 1px solid #B3DA49;
+.legal-card__summary {
+  padding: 22px;
+  border-bottom: 1px solid var(--eg-line);
+  background: linear-gradient(90deg, rgba(31, 138, 89, 0.1), rgba(49, 94, 115, 0.06));
 }
 
-.brand-text {
-  color: #196D25;
-}
-
-.lead {
-  color: #6b7280;
-  font-size: 16px;
-  margin-bottom: 30px;
-}
-
-.privacy-content {
-  margin-bottom: 30px;
-}
-
-.privacy-section {
-  margin-bottom: 24px;
-}
-
-.privacy-section h2 {
-  font-size: 15px;
-  text-transform: uppercase;
-  letter-spacing: 0.5px;
-  color: #196D25;
-  margin-bottom: 10px;
+.legal-card__summary p:last-child {
+  margin-top: 8px;
+  color: var(--eg-ink);
   font-weight: 700;
 }
 
-.privacy-section p {
-  font-size: 14px;
-  line-height: 1.6;
-  color: #4b5563;
-  margin: 0;
+.legal-card__sections {
+  display: grid;
+  gap: 0;
 }
 
-.important-note {
-  background-color: #f0f7db;
-  border-left: 4px solid #49982F;
-  padding: 12px 16px;
-  border-radius: 0 8px 8px 0;
-  margin-top: 12px;
-  font-size: 14px;
-  color: #196D25;
-  line-height: 1.5;
+.legal-card__sections section {
+  padding: 22px;
+  border-bottom: 1px solid rgba(23, 32, 29, 0.07);
 }
 
-.note-title {
-  font-weight: 700;
-  margin-right: 4px;
-}
-
-.help-box {
-  background: #f9fafb;
-  padding: 20px;
-  border-radius: 12px;
-  font-size: 14px;
-  color: #6b7280;
-  border-left: 4px solid #B3DA49;
-}
-
-.help-box h2 {
-  font-size: 14px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-  color: #196D25;
-  margin-bottom: 10px;
+.legal-card h2 {
+  color: var(--eg-ink);
+  font-size: 0.92rem;
   font-weight: 700;
 }
 
-.help-box p {
-  margin: 0;
-  line-height: 1.5;
+.legal-card p {
+  margin-top: 9px;
+  color: var(--eg-muted);
+  font-size: 0.93rem;
 }
 
-.help-link {
-  color: #49982F;
+.legal-note {
+  margin-top: 14px;
+  padding: 14px;
+  border-left: 3px solid var(--eg-green);
+  border-radius: 0 7px 7px 0;
+  background: rgba(31, 138, 89, 0.08);
+  color: var(--eg-green-dark);
+  font-size: 0.88rem;
   font-weight: 700;
-  text-decoration: underline !important;
-  transition: all 0.2s;
 }
 
-.help-link:hover {
-  color: #196D25;
-  background-color: #f0f7db;
-  border-radius: 4px;
-  padding: 0 4px;
+.legal-card__footer {
+  padding: 18px 22px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  color: var(--eg-muted);
+  font-size: 0.86rem;
+  font-weight: 700;
 }
 
-.privacy-footer {
-  margin-top: 40px;
-  text-align: center;
-  font-size: 13px;
-  color: #9ca3af;
-  border-top: 1px solid #f3f4f6;
-  padding-top: 20px;
-}
-
-@media (max-width: 600px) {
-  .privacy-card {
-    padding: 25px;
-  }
+.legal-card__footer a {
+  color: var(--eg-green-dark);
+  text-decoration: none;
 }
 </style>

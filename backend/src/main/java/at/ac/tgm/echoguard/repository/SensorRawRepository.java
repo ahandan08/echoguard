@@ -20,6 +20,9 @@ public interface SensorRawRepository extends JpaRepository<SensorRawEntity, Inst
     // Neueste Messung insgesamt
     Optional<SensorRawEntity> findFirstByOrderByTimestampDesc();
 
+    // Neueste Messung, die seit dem letzten WebSocket-Push dazugekommen ist
+    Optional<SensorRawEntity> findFirstByTimestampAfterOrderByTimestampDesc(Instant timestamp);
+
     // Messungen in einem Zeitfenster
     List<SensorRawEntity> findByTimestampBetweenOrderByTimestampAsc(
             Instant from,

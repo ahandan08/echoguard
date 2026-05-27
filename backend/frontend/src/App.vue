@@ -5,13 +5,11 @@ import Footer from './components/Footer.vue'
 </script>
 
 <template>
-  <div >
+  <div class="app-shell">
     <Header />
-      <main >
-        <RouterView />
-      </main>
+    <main class="main-shell">
+      <RouterView />
+    </main>
     <Footer />
   </div>
 </template>
-<style scoped>
-</style>
