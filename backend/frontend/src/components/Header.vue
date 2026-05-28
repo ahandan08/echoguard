@@ -3,12 +3,9 @@
     <div class="site-header__inner">
       <router-link to="/" class="brand-link" aria-label="EchoGuard Dashboard">
         <span class="brand-mark">
-          <img src="/src/assets/logo.png" alt="" />
+          <img src="/src/assets/logo.png" alt="EchoGuard" />
         </span>
-        <span>
-          <span class="brand-title">EchoGuard</span>
-          <span class="brand-subtitle">Noise Operations</span>
-        </span>
+        <span class="brand-title">EchoGuard</span>
       </router-link>
 
       <nav class="primary-nav" aria-label="Hauptnavigation">
@@ -19,7 +16,6 @@
           class="primary-nav__item"
           active-class="primary-nav__item--active"
         >
-          <span class="primary-nav__code">{{ item.code }}</span>
           <span>{{ item.name }}</span>
         </router-link>
       </nav>
@@ -29,10 +25,10 @@
 
 <script setup lang="ts">
 const navigation = [
-  { code: '01', name: 'Dashboard', href: '/' },
-  { code: '02', name: 'Statistiken', href: '/statistics' },
-  { code: '03', name: 'Warnungen', href: '/alerts' },
-  { code: '04', name: 'Hilfe', href: '/help' },
+  { name: 'Dashboard', href: '/' },
+  { name: 'Statistiken', href: '/statistics' },
+  { name: 'Warnungen', href: '/alerts' },
+  { name: 'Hilfe', href: '/help' },
 ]
 </script>
 
@@ -41,15 +37,16 @@ const navigation = [
   position: sticky;
   top: 0;
   z-index: 50;
-  border-bottom: 1px solid rgba(23, 32, 29, 0.1);
-  background: rgba(247, 249, 244, 0.88);
-  backdrop-filter: blur(18px);
+  border-bottom: 1px solid rgba(23, 32, 29, 0.06);
+  background: rgba(247, 249, 244, 0.8);
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
 }
 
 .site-header__inner {
   width: 100%;
   max-width: 1180px;
-  min-height: 68px;
+  min-height: 64px;
   margin: 0 auto;
   padding: 0 20px;
   display: flex;
@@ -65,51 +62,43 @@ const navigation = [
   color: var(--eg-ink);
   text-decoration: none;
   flex: 0 0 auto;
+  transition: opacity 150ms ease;
+}
+
+.brand-link:hover {
+  opacity: 0.9;
 }
 
 .brand-mark {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   display: grid;
   place-items: center;
-  border: 1px solid rgba(23, 32, 29, 0.12);
+  border: 1px solid rgba(23, 32, 29, 0.08);
   border-radius: 8px;
-  background: #fffefa;
-  box-shadow: inset 0 0 0 3px rgba(31, 138, 89, 0.08);
+  background: #ffffff;
+  box-shadow: 0 2px 8px rgba(31, 138, 89, 0.06);
 }
 
 .brand-mark img {
-  width: 25px;
-  height: 25px;
+  width: 22px;
+  height: 22px;
   object-fit: contain;
 }
 
-.brand-title,
-.brand-subtitle {
-  display: block;
-  line-height: 1.05;
-}
-
 .brand-title {
-  font-size: 1.02rem;
+  font-size: 1.15rem;
   font-weight: 700;
-  letter-spacing: 0;
-}
-
-.brand-subtitle {
-  margin-top: 4px;
-  color: var(--eg-muted);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 0.66rem;
-  font-weight: 700;
-  letter-spacing: 0.11em;
-  text-transform: uppercase;
+  letter-spacing: -0.01em;
+  background: linear-gradient(135deg, var(--eg-ink) 40%, var(--eg-green-dark) 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
 }
 
 .primary-nav {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 6px;
   min-width: 0;
   overflow-x: auto;
   scrollbar-width: none;
@@ -120,45 +109,38 @@ const navigation = [
 }
 
 .primary-nav__item {
-  min-height: 38px;
+  min-height: 36px;
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 0 12px;
-  border: 1px solid transparent;
-  border-radius: 7px;
+  padding: 0 16px;
+  border-radius: 6px;
   color: var(--eg-muted);
   text-decoration: none;
-  font-size: 0.86rem;
-  font-weight: 700;
+  font-size: 0.88rem;
+  font-weight: 600;
   white-space: nowrap;
-  transition: color 160ms ease, border-color 160ms ease, background 160ms ease;
+  transition: all 180ms cubic-bezier(0.25, 0.8, 0.25, 1);
 }
 
-.primary-nav__item:hover,
-.primary-nav__item--active {
-  border-color: rgba(31, 138, 89, 0.2);
-  background: rgba(255, 255, 255, 0.64);
+.primary-nav__item:hover {
   color: var(--eg-ink);
+  background: rgba(23, 32, 29, 0.04);
 }
 
-.primary-nav__item--active .primary-nav__code {
-  color: var(--eg-green-dark);
-}
-
-.primary-nav__code {
-  color: var(--eg-soft);
-  font-family: "IBM Plex Mono", monospace;
-  font-size: 0.67rem;
+.primary-nav__item--active {
+  background: var(--eg-green);
+  color: #ffffff !important;
+  box-shadow: 0 4px 12px rgba(31, 138, 89, 0.2);
 }
 
 @media (max-width: 760px) {
   .site-header__inner {
-    min-height: 92px;
-    align-items: stretch;
+    min-height: 84px;
+    align-items: center;
     flex-direction: column;
     justify-content: center;
-    gap: 10px;
+    gap: 8px;
+    padding: 12px 20px;
   }
 
   .primary-nav {

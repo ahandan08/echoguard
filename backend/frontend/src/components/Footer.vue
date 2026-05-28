@@ -3,7 +3,7 @@
     <div class="site-footer__inner">
       <div>
         <p class="site-footer__label">EchoGuard</p>
-        <p class="site-footer__copy">Laermmonitoring fuer Schul- und Projektraeume.</p>
+        <p class="site-footer__copy">Lärmmonitoring für Schul- und Projekt­räume.</p>
       </div>
 
       <nav class="site-footer__links" aria-label="Rechtliches und Support">

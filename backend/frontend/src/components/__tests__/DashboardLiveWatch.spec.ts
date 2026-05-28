@@ -1,7 +1,7 @@
 import { mount } from '@vue/test-utils'
 import { describe, it, expect, vi } from 'vitest'
 import { ref } from 'vue'
-import DashboardView from '../../views/DashboardView.vue'
+import DashboardView from '@/views/DashboardView.vue'
 
 // ECharts blockieren
 vi.mock('echarts', () => ({
@@ -38,7 +38,7 @@ describe('DashboardView.vue - Historien-Limitierung', () => {
 
     // Wir holen uns die Tabellen-Komponente aus dem Wrapper
     const tableComponent = wrapper.findComponent({ name: 'NoiseGaugeTable' })
-    
+
     // Überprüfung über die Props: Die Liste darf niemals länger als 10 sein
     expect(tableComponent.props('history').length).toBe(10)
   })

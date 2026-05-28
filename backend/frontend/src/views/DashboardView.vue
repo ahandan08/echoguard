@@ -101,11 +101,7 @@ onUnmounted(() => disconnect());
   <section class="page-shell">
     <header class="page-header">
       <div>
-        <p class="page-kicker">Live-Leitstand</p>
         <h1 class="page-title">Echtzeit-Monitor</h1>
-        <p class="page-subtitle">
-          Kontinuierliche Pegelueberwachung mit WebSocket-Signal, Session-Kennzahlen und den letzten Messpunkten.
-        </p>
       </div>
 
       <div :class="['status-pill', isConnected ? 'text-emerald-600' : 'text-rose-600']">

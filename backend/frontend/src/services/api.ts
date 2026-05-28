@@ -32,6 +32,7 @@ const API_BASE_URL = import.meta.env.VITE_API_BASE_URL ?? "http://localhost:9080
 const WS_URL = `${API_BASE_URL}/ws/noise`;
 const FETCH_TIMEOUT_MS = 3500;
 
+// Interner Helper, der Timeouts abfängt und die richtige Backend-URL anhängt
 async function fetchJson<T>(path: string): Promise<T | null> {
   const controller = new AbortController();
   const timeout = window.setTimeout(() => controller.abort(), FETCH_TIMEOUT_MS);
@@ -46,44 +47,62 @@ async function fetchJson<T>(path: string): Promise<T | null> {
   }
 }
 
+/**
+ * Mappt die Backend-Daten in das passende Format für das Frontend
+ */
+function mapNoiseEvents(data: any[]): NoiseEventDto[] {
+  return data.map((event: any) => {
+    const id = event.event_id || event.eventId;
+    const dbValue = event.max_db || event.maxDb || 0;
+    const avgValue = event.avg_db || event.avgDb || dbValue;
+    const startTime = event.start_time || event.startTime;
+
+    // Statusberechnung (Falls das Backend diesen nicht mitschickt)
+    let computedStatus: NoiseEventDto["status"] = "GREEN";
+    if (dbValue >= 80) computedStatus = "RED";
+    else if (dbValue >= 60) computedStatus = "YELLOW";
+
+    return {
+      ...event,
+      event_id: id,
+      max_db: dbValue,
+      avg_db: avgValue,
+      start_time: startTime,
+      status: computedStatus,
+    };
+  });
+}
+
+// 1. Für den initialen Ladevorgang
 export async function fetchDailyWarnings(): Promise<NoiseEventDto[]> {
   try {
     const data = await fetchJson<any[]>("/api/noise/events/recent");
     if (!data) return [];
-
-    return data.map((event: any) => {
-      const id = event.event_id || event.eventId;
-      const dbValue = event.max_db || event.maxDb || 0;
-      const avgValue = event.avg_db || event.avgDb || dbValue;
-      const startTime = event.start_time || event.startTime;
-
-      let computedStatus: NoiseEventDto["status"] = "GREEN";
-      if (dbValue >= 80) computedStatus = "RED";
-      else if (dbValue >= 60) computedStatus = "YELLOW";
-
-      return {
-        ...event,
-        event_id: id,
-        max_db: dbValue,
-        avg_db: avgValue,
-        start_time: startTime,
-        status: computedStatus,
-      };
-    });
+    return mapNoiseEvents(data);
   } catch (error) {
     console.error("Fehler beim Laden der Warnungen:", error);
     return [];
   }
 }
 
-export async function fetchLatestAnalysisSingle(): Promise<NoiseData | null> {
+// 2. Für das regelmäßige Polling im Dashboard (Nutzt nun die API_BASE_URL & den Mapper!)
+export async function fetchRecentEvents(): Promise<NoiseEventDto[]> {
   try {
-    return await fetchJson<NoiseData>("/api/analysis/latest");
+    const data = await fetchJson<any[]>("/api/noise/events/recent");
+    if (!data) return [];
+    return mapNoiseEvents(data);
   } catch (error) {
-    console.error("Fehler beim Abrufen der neuesten Analyse:", error);
-    return null;
+    console.error("Fehler beim Polling der aktuellsten Events:", error);
+    return [];
   }
 }
+
+// 3. Falls du die ML-Rohdaten noch direkt abfragen willst
+export async function fetchLatestAnalysis(): Promise<NoiseData | null> {
+  return await fetchJson<NoiseData>("/api/analysis/latest");
+}
+
+// --- AB HIER BLEIBT ALLES KORREKT (Für eventuelle Parallelnutzung von WebSockets) ---
 
 const noiseValue = ref<number>(0);
 const isConnected = ref(false);
@@ -145,7 +164,7 @@ function openConnection() {
   } as any);
 
   stompClient = Stomp.over(socket);
-  stompClient.debug = () => {};
+  stompClient.debug = () => { };
   stompClient.heartbeat.outgoing = 10000;
   stompClient.heartbeat.incoming = 10000;
 
@@ -184,7 +203,7 @@ export function useNoiseWebSocket() {
 
     if (stompClient) {
       try {
-        stompClient.disconnect(() => {});
+        stompClient.disconnect(() => { });
       } catch {
         // Client may already be closed by the browser.
       }
@@ -194,4 +213,4 @@ export function useNoiseWebSocket() {
   };
 
   return { noiseValue, noiseData, isConnected, connect, disconnect };
-}
+} 
