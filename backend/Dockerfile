@@ -1,9 +1,9 @@
 # FRONTEND BUILD
-FROM node:20-bullseye-slim AS frontend-build
+FROM node:22-bullseye-slim AS frontend-build
 WORKDIR /frontend
 
 COPY frontend/package*.json ./
-RUN npm install
+RUN npm ci
 
 COPY frontend .
 RUN npm run build
