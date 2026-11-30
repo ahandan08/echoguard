@@ -1,31 +1,47 @@
 # EchoGuard
-🎯 Projektgesamtziel
 
-Bis Anfang Juni 2026 soll ein umfassendes System entwickelt werden, das mithilfe einer Lärm-Messstation, einer benutzerfreundlichen Website und einer intelligenten ML-Analyse die Lautstärke in Schulen reduziert.
+EchoGuard macht Lärmpegel in Schulen sichtbar. Eine ESP32-Messstation erfasst den Schallpegel und überträgt Messwerte per MQTT. Das Web-Dashboard zeigt aktuelle Pegel, historische Statistiken und Lärmereignisse.
 
-Das Projekt verfolgt folgende Kernziele:
+## Aufbau
 
-🔊 Erfassung von Lärmpegeln in Echtzeit
+| Bereich | Inhalt |
+| --- | --- |
+| [`backend/`](backend/) | Spring-Boot-Anwendung mit REST-API und Live-Daten über STOMP/WebSocket |
+| [`backend/frontend/`](backend/frontend/) | Vue-Dashboard mit TypeScript und Vite |
+| [`firmware/`](firmware/) | PlatformIO-Grundgerüst für den ESP32 |
+| [`docs/`](docs/) | Architekturdiagramm des Backends |
 
-🤖 Intelligente Auswertung der Daten mittels Machine Learning
+Die Firmware für die Messstation mit zwei INMP441-Mikrofonen und die Beschreibung der Verdrahtung liegen im Branch [`firmware-production`](https://github.com/ahandan08/echoguard/tree/firmware-production/firmware). Für diesen Branch dient `firmware/main/config_example.h` als Vorlage für eine lokale `config.h` mit den eigenen WLAN- und MQTT-Einstellungen.
 
-🌐 Visualisierung und Verwaltung der Messwerte über eine moderne Website
+## Lokal starten
 
-📈 Ableitung gezielter Maßnahmen zur Lärmreduktion
+Voraussetzungen sind ein JDK 21 und eine PostgreSQL-Datenbank mit dem EchoGuard-Schema einschließlich der verwendeten TimescaleDB-Aggregate. Das Backend erwartet ein vorhandenes Schema. Der Gradle Wrapper lädt Gradle sowie die für den integrierten Frontend-Build konfigurierte Node.js-Version.
 
-💾 Mindestens 95 % fehlerfreie Speicherung und vollständige Erfassung aller Messdaten
+Setze die Datenbankverbindung und die Zugangsdaten als Umgebungsvariablen im Prozess, der das Backend startet.
 
-🏫 Schaffung eines ruhigeren, lernförderlichen Umfelds in Schulen
+| Variable | Wert |
+| --- | --- |
+| `SPRING_DATASOURCE_URL` | JDBC-URL, z. B. `jdbc:postgresql://localhost:5432/echoguard` |
+| `SPRING_DATASOURCE_USERNAME` | Datenbankbenutzer |
+| `SPRING_DATASOURCE_PASSWORD` | Datenbankpasswort |
 
-
-🏗️ Projektstruktur & Branch-Übersicht
-
-Unsere Git-Struktur ist klar versioniert und in logische Bereiche getrennt:
+```sh
+cd backend
+./gradlew bootRun
 ```
-📦 Repository-Root
-│
-└── production/                → Produktions-Branch (Production)
-   ├── firmware/               → Produktionsversion der Firmware
-   ├── hardware/               → Hardware-Dokumentation & Pläne
-   └── docs/                   → Initialisierte Projektdokumentation
+
+Unter Windows kannst du `gradlew.bat bootRun` verwenden. Das Dashboard läuft auf `http://localhost:9080/`, die REST-Dokumentation auf `/api-docs` und der Live-Kanal auf `/ws/noise`.
+
+## Frontend separat entwickeln
+
+Für den direkten Frontend-Build und die Tests eignet sich Node.js 22 ab Version 22.12.
+
+```sh
+cd backend/frontend
+npm ci
+npm run dev
+npm run build
+npm run test:unit -- --run
 ```
+
+Für das integrierte Dashboard mit Live-Daten starte die Anwendung wie oben beschrieben über Gradle. `VITE_API_BASE_URL` kann beim Frontend-Build gesetzt werden, wenn die API anders erreichbar ist.
